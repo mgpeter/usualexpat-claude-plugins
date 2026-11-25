@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "usualexpat",
+  "description": "Personal Claude Code plugins: spec workflow, general-purpose agents and herdr orchestration.",
+  "owner": { "name": "Piotr Wieszyński", "url": "https://github.com/mgpeter" },
+  "plugins": [
+    { "name": "ue-specs", "source": "./plugins/ue-specs", "category": "workflow",
+      "description": "Spec-driven workflow: plan a product, write feature specs and execute their tasks." },
+    { "name": "ue-agents", "source": "./plugins/ue-agents", "category": "agents",
+      "description": "General-purpose subagents: architect, code reviewer, debugger, researcher and more." },
+    { "name": "ue-herdr", "source": "./plugins/ue-herdr", "category": "terminal",
+      "description": "Launch and coordinate Claude agents in herdr panes. Claude Code only." }
+  ]
+}

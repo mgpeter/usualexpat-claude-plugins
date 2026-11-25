@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Validate marketplace
+        run: claude plugin validate . --strict
+
+      - name: Validate plugins
+        run: |
+          for dir in plugins/*/; do
+            claude plugin validate "$dir" --strict
+          done
+
+      - name: Repository checks
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: bash scripts/check.sh "$BASE"
+
+      - name: Build plugin zips
+        run: bash scripts/package.sh
+
+      - name: Upload ue-specs
+        uses: actions/upload-artifact@v4
+        with:
+          name: ue-specs
+          path: dist/ue-specs-*.zip
+          if-no-files-found: error
+
+      - name: Upload ue-agents
+        uses: actions/upload-artifact@v4
+        with:
+          name: ue-agents
+          path: dist/ue-agents-*.zip
+          if-no-files-found: error
+
+      - name: Upload ue-herdr
+        uses: actions/upload-artifact@v4
+        with:
+          name: ue-herdr
+          path: dist/ue-herdr-*.zip
+          if-no-files-found: error

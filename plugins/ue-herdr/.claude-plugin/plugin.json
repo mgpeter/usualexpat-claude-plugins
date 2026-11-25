@@ -1,0 +1,10 @@
+{
+  "name": "ue-herdr",
+  "version": "1.0.0",
+  "description": "Operate the herdr terminal agent multiplexer: launch Claude agents into an even grid of panes, brief them and coordinate the herd.",
+  "author": { "name": "Piotr Wieszyński", "url": "https://github.com/mgpeter" },
+  "homepage": "https://github.com/mgpeter/usualexpat-claude-plugins/tree/main/plugins/ue-herdr",
+  "repository": "https://github.com/mgpeter/usualexpat-claude-plugins",
+  "license": "MIT",
+  "keywords": ["herdr", "multi-agent", "terminal"]
+}

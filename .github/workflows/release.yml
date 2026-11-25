@@ -1,0 +1,55 @@
+name: Release
+
+# One release per plugin version. Create the tag with `claude plugin tag plugins/<name>`
+# (format <name>--v<version>) and push it.
+on:
+  push:
+    tags:
+      - '*--v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Read tag
+        id: tag
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          plugin="${tag%%--v*}"
+          version="${tag#*--v}"
+          manifest="plugins/$plugin/.claude-plugin/plugin.json"
+          [ -f "$manifest" ] || { echo "::error::no plugin folder for tag $tag"; exit 1; }
+          actual="$(jq -r '.version' "$manifest")"
+          [ "$actual" = "$version" ] || { echo "::error::tag says $version, plugin.json says $actual"; exit 1; }
+          echo "plugin=$plugin" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Validate
+        run: |
+          claude plugin validate . --strict
+          claude plugin validate "plugins/${{ steps.tag.outputs.plugin }}" --strict
+          bash scripts/check.sh
+
+      - name: Build zip
+        id: zip
+        run: echo "path=$(bash scripts/package.sh '${{ steps.tag.outputs.plugin }}')" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "${{ steps.zip.outputs.path }}" \
+            --title "${{ steps.tag.outputs.plugin }} ${{ steps.tag.outputs.version }}" \
+            --notes "Upload \`$(basename '${{ steps.zip.outputs.path }}')\` in Claude Desktop: Customize > Plugins > Add > Upload plugin."

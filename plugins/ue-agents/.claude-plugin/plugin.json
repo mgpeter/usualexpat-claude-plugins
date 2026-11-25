@@ -1,0 +1,10 @@
+{
+  "name": "ue-agents",
+  "version": "1.0.0",
+  "description": "General-purpose subagents: architect, code reviewer, debugger, SDK researcher, context manager, Terraform specialist and test automator.",
+  "author": { "name": "Piotr Wieszyński", "url": "https://github.com/mgpeter" },
+  "homepage": "https://github.com/mgpeter/usualexpat-claude-plugins/tree/main/plugins/ue-agents",
+  "repository": "https://github.com/mgpeter/usualexpat-claude-plugins",
+  "license": "MIT",
+  "keywords": ["agents", "review", "debugging", "architecture"]
+}
