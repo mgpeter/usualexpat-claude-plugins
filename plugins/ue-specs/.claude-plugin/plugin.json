@@ -1,10 +1,10 @@
 {
   "name": "ue-specs",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Spec-driven workflow: plan a product, write feature specs and execute their tasks, with docs kept in docs/product and docs/specs.",
   "author": { "name": "Piotr Wieszyński", "url": "https://github.com/mgpeter" },
   "homepage": "https://github.com/mgpeter/usualexpat-claude-plugins/tree/main/plugins/ue-specs",
   "repository": "https://github.com/mgpeter/usualexpat-claude-plugins",
   "license": "MIT",
-  "keywords": ["specs", "planning", "workflow", "tdd"]
+  "keywords": ["specs", "planning", "workflow", "tdd", "batch"]
 }

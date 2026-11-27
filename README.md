@@ -4,7 +4,7 @@ A Claude Code plugin marketplace named `usualexpat`, with my personal plugins.
 
 | Plugin | What it gives you | Works in |
 |---|---|---|
-| [`ue-specs`](plugins/ue-specs) | `/ue-specs:plan-product`, `/ue-specs:analyze-product`, `/ue-specs:create-spec`, `/ue-specs:execute-tasks`, and the two agents they use | Claude Code, Cowork |
+| [`ue-specs`](plugins/ue-specs) | `/ue-specs:plan-product`, `/ue-specs:analyze-product`, `/ue-specs:create-spec`, `/ue-specs:execute-tasks`, `/ue-specs:batch`, and the agents they use | Claude Code, Cowork |
 | [`ue-agents`](plugins/ue-agents) | Subagents: `architect`, `code-reviewer`, `debugger`, `research`, `context-manager`, `terraform-specialist`, `test-automator` | Claude Code, Cowork |
 | [`ue-herdr`](plugins/ue-herdr) | Skills for driving [herdr](https://herdr.dev): `herdr`, `spin-up-herd` | Claude Code (needs herdr in a terminal) |
 
