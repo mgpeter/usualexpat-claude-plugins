@@ -85,14 +85,14 @@ Use `TaskCreate` to track one task per agent + a synthesis task. Then:
 
 - Poll `bash herd.sh status <tab>` (or `herdr agent list`). Report progress.
 - A pane stuck `blocked` → user approval needed; a pane `idle` right after reading its brief → nudge
-  it: `herdr agent send <pane> "Proceed and finish."` + `herdr pane send-keys <pane> enter`.
+  it: `herdr agent prompt <pane> "Proceed and finish."` (types and submits in one step).
 - For long runs, monitor in the background (a bash loop watching the findings file's section count),
   so you're re-invoked when they finish rather than polling blindly.
 
 ## Step 5 - Synthesize
 
 When all agents are `done`: read the findings file, **dedup** overlapping findings, reconcile any
-conflicts (optionally `herdr agent send` one agent a rival's claim to challenge it), rank by
+conflicts (optionally `herdr agent prompt` one agent with a rival's claim to challenge it), rank by
 confidence, and write a single **coordinator synthesis** at the bottom of the findings file - root
 cause / recommendation / next steps + a cheap way to confirm. Relay the headline to the user.
 

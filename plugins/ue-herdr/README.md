@@ -1,7 +1,7 @@
 # ue-herdr
 
 Skills for running several Claude Code agents at once in [herdr](https://herdr.dev),
-the terminal agent multiplexer. Needs `herdr` (0.7 or later) on PATH and `python3` for the
+the terminal agent multiplexer. Needs `herdr` (0.9 or later) on PATH and `python3` for the
 helper script. Works on macOS, Linux and Windows (Git Bash). It does nothing in Cowork.
 
 - `ue-herdr:herdr` is the CLI reference and the rules for driving herdr: one tab per herd,

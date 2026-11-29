@@ -1,6 +1,6 @@
 ---
 name: herdr
-description: "Operate the herdr terminal agent multiplexer: launch Claude agents in panes, read and message them, lay a herd out as an even grid in a new tab, and coordinate. Load this BEFORE running any `herdr` command so you don't have to re-derive the CLI. Pairs with the `ue-herdr:spin-up-herd` skill (planning and briefs). Works on macOS, Linux and Windows."
+description: "Operate the herdr terminal agent multiplexer: launch Claude agents in panes, read them, brief or message an agent already running in a pane, lay a herd out as an even grid in a new tab, and coordinate. Load this BEFORE running any `herdr` command so you don't have to re-derive the CLI. Pairs with the `ue-herdr:spin-up-herd` skill (planning and briefs). Works on macOS, Linux and Windows."
 ---
 
 # Herdr operations
@@ -76,47 +76,91 @@ short "read your brief" bootstrap. Config schema is at the top of `herd.sh`. Min
 
 On Windows, use Windows paths in the config (`D:/repos/...` for files, `D:\\repos\\...` for `cwd`).
 
-## CLI cheat-sheet (herdr 0.7.x)
+## CLI cheat-sheet (herdr 0.9.x)
+
+**The installed binary is the authority.** If a command below fails with a syntax error (exit 2),
+run the group without a subcommand (`herdr agent`, `herdr pane`, `herdr tab`) and follow its
+help; `herdr --skill` prints herdr's own up-to-date agent reference. Never run bare `herdr`
+(it opens the TUI), and never probe a mutating command by leaving out its arguments. Server
+errors come back as JSON on stderr with exit 1.
+
+IDs are opaque: workspace `w1`, tab `w1:t1`, pane `w1:p1`. Read them from JSON responses, never
+guess them. Inside a herdr pane, `$HERDR_WORKSPACE_ID`, `$HERDR_TAB_ID` and `$HERDR_PANE_ID` hold
+the caller's own.
 
 Session / layout:
-- `herdr status` · `herdr status server` - health. `herdr workspace list` / `herdr tab list` / `herdr pane list [--workspace <ws>]` - inventory (JSON).
-- `herdr tab create --workspace <ws> --label <t> --no-focus` - **new tab**. Returns
+- `herdr status` - client and server versions and health. `herdr workspace list` /
+  `herdr tab list [--workspace <ws>]` / `herdr pane list [--workspace <ws>]` - inventory (JSON).
+- `herdr tab create --workspace <ws> --label <t> [--cwd PATH] --no-focus` - **new tab**. Returns
   `result.tab.tab_id` + `result.root_pane.pane_id`. **Pass `--workspace`** or it may land in the
   wrong workspace. `herdr tab focus|rename|close <tab_id>`.
-- `herdr pane split <pane> --direction right|down --ratio R [--no-focus]` - split. **`--ratio` is the
-  fraction kept by the ORIGINAL (left/top) pane**; the new pane gets `(1-R)`. The split response
-  new pane id is returned at `result.pane.pane_id` (herd.sh reads it there - deterministic).
-- `herdr pane layout --pane <p>` - geometry (`rect{x,y,width,height}`) for evenness checks.
-- `herdr pane rename <pane> <label>` · `herdr pane close <pane>` · `herdr pane focus --direction ...`.
+- `herdr pane split [<pane> | --current] --direction right|down [--ratio R] [--cwd PATH] --no-focus`
+  - split. **`--ratio` is the fraction kept by the ORIGINAL (left/top) pane**; the new pane gets
+  `(1-R)`. The new pane id is at `result.pane.pane_id` (herd.sh reads it there).
+- `herdr pane layout --pane <p>` (or `--current`) - geometry (`rect{x,y,width,height}`) for evenness checks.
+- `herdr pane rename <pane> <label>` · `herdr pane close <pane>` · `herdr pane focus --direction left|right|up|down`.
 
-Agents:
-- `herdr agent start <name> [--cwd PATH] [--workspace ID] [--tab ID] [--split right|down] -- <argv...>`
-  - creates a NEW pane and execs `<argv>` directly (no shell). Good for a single agent; for a grid,
-  prefer building panes first (herd.sh) then `pane run`.
+Agents (a target is a pane id or the agent's unique name):
 - `herdr agent list` - all agents + `agent_status` (idle | working | blocked | done | unknown).
-- `herdr agent read <target> [--source visible|recent|recent-unwrapped] [--lines N]` - read output.
-- `herdr agent send <target> <text>` - type literal text into a running agent (no Enter).
-- `herdr pane send-keys <pane> enter` / `... escape` / `... ctrl+c` - key events (Enter to submit,
-  Esc/Ctrl+C to cancel a prompt or interrupt).
-- `herdr pane run <pane> <command>` - send `<command>`+Enter to the pane's shell (zsh on macOS, pwsh on Windows).
-  Use this to start `claude` in a pre-built grid pane. Keep `<command>` free of `$`/backticks.
-- `herdr wait agent-status <pane> --status <idle|working|blocked|done|unknown> [--timeout MS]`,
-  `herdr agent wait <target> --status ...`, `herdr wait output <pane> --match <text>` - blocking waits.
+  `herdr agent get <target>` - one agent.
+- `herdr agent read <target> [--source visible|recent|recent-unwrapped|detection] [--lines N]` -
+  read output. `recent-unwrapped` is best for transcripts.
+- `herdr agent prompt <target> "<text>" [--wait [--until <state>] --timeout MS]` - **type the
+  text and submit it in one step.** This is how you brief, nudge or message a running agent.
+  It refuses an agent that is `blocked` (`agent_blocked`) before sending anything: read the pane
+  and ask the user. `--wait` blocks until the agent settles (idle/done/blocked), so leave it off
+  for long tasks and poll instead. A timeout does not prove the prompt was lost: read the pane
+  before re-sending. (`agent send` no longer exists, and there is no need to press Enter after.)
+- `herdr agent send-keys <target> esc|ctrl+c|enter|...` - key presses to an agent's UI.
+- `herdr agent wait <target> [--until <state>] [--timeout MS]` - block until a state (default:
+  idle, done or blocked).
+- `herdr agent start <name> --kind claude --pane <pane> [--timeout MS] [-- <claude args...>]` -
+  start claude in an **existing** pane that sits at its shell prompt (it never creates panes).
+  Returns once claude is detected and ready; `agent_not_ready` if it is blocked at startup.
+  Names match `[a-z][a-z0-9_-]{0,31}` and must be unique.
+- `herdr agent rename|focus <target>` · `herdr agent explain <target>` - why herdr classifies it as it does.
+
+Panes (raw terminals; use these for shells, tests, servers):
+- `herdr pane run <pane> <command>` - send `<command>`+Enter to the pane's shell (zsh on macOS,
+  pwsh on Windows). Use this to start `claude` in a pre-built grid pane. Keep `<command>` short
+  and free of `$`/backticks; macOS rejects a line longer than the terminal's input limit.
+- `herdr pane send-text <pane> <text>` (no Enter) · `herdr pane send-keys <pane> enter|esc|ctrl+c`.
+- `herdr pane read <pane> [--source ...] [--lines N]`.
+- `herdr pane wait-output <pane> --match <text> | --regex <re> [--timeout MS]` - block until output appears.
+  (The old top-level `herdr wait ...` commands are gone: use `agent wait` and `pane wait-output`.)
 
 Socket API (if scripting raw, e.g. `herdr api ...`): `pane.split`, `pane.run`, `pane.read`,
 `pane.send_text`, `pane.send_keys`, `events.subscribe {pane.agent_status_changed}`.
 
 ## Launching a Claude investigator/worker into a pane
 
-Read-only bootstrap (short prompt → agent reads its full brief from a file):
+Read-only bootstrap into a pane at its shell prompt (short prompt → agent reads its full brief
+from a file). This is what `herd.sh spinup` does:
 ```bash
 herdr pane run <pane> 'claude "Read /Users/me/work/_auth/brief-api.md and carry out the task it describes. This is read-only: do not modify code. Append findings to /Users/me/work/_auth/findings.md under a ## api heading."'
 ```
 - Fully unattended (user runs it): add `--dangerously-skip-permissions` after `claude`.
-- Nudging a stalled/idle agent: `herdr agent send <pane> "Proceed and finish the task."` then
-  `herdr pane send-keys <pane> enter`.
-- Reclaiming a wedged claude pane: `herdr pane send-keys <pane> escape` then `... ctrl+c ctrl+c`, or
-  `herdr pane close <pane>` and recreate.
+
+One agent, started and briefed with readiness checks instead:
+```bash
+P=$(herdr pane split --current --direction right --cwd /Users/me/repos/shop/api --no-focus | jq -r .result.pane.pane_id)
+herdr agent start api --kind claude --pane "$P"
+herdr agent prompt api "Read /Users/me/work/_auth/brief-api.md and carry out the task it describes."
+```
+
+## Messaging an agent that is already running
+
+No herd.sh or spin-up needed. Find it, check it is free, send:
+```bash
+herdr agent list                                  # find its pane / name and status
+herdr agent read <pane> --source recent --lines 40   # confirm it sits at an empty prompt
+herdr agent prompt <pane> "Read /path/to/brief.md and carry out the task it describes."
+```
+- Only prompt an agent that is `idle` or `done`. `working`: wait (`herdr agent wait <pane>`) or
+  ask the user. `blocked`: it is showing an approval or question; show the user, don't answer it.
+- Nudging a stalled/idle agent: `herdr agent prompt <pane> "Proceed and finish the task."`.
+- Reclaiming a wedged claude pane: `herdr agent send-keys <pane> esc`, then `... ctrl+c ctrl+c`,
+  or `herdr pane close <pane>` and recreate.
 
 ## Coordinator pattern
 
@@ -124,11 +168,12 @@ herdr pane run <pane> 'claude "Read /Users/me/work/_auth/brief-api.md and carry 
 2. Poll `herdr agent list` (or `bash herd.sh status <t>`); a pane in `blocked` needs the user to
    approve a prompt - surface which one. Nudge any pane stuck `idle` right after reading its brief.
 3. Have each agent append to ONE shared findings file (durable) AND read panes live.
-4. When all `done`, dedup, cross-examine conflicts (`agent send` a rival's finding to challenge),
-   and write a single synthesis into the findings file.
+4. When all `done`, dedup, cross-examine conflicts (`agent prompt` an agent with a rival's
+   finding to challenge it), and write a single synthesis into the findings file.
 
 ## Gotchas
 - `herdr tab create` without `--workspace` lands in a default (often the first) workspace.
+- Client and server versions can differ after `herdr update`: check `herdr status` before relying on a new command.
 - Agents launched in "manual mode" prompt on each read/Bash until the user picks "allow for project".
 - `tab create` and `pane split` inherit the default pane shell (zsh on macOS, pwsh on Windows),
   which is why bootstrap commands must be safe in both.
