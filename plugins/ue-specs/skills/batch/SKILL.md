@@ -14,8 +14,9 @@ whenever they interrupt.
 
 Paths below: `BASE` is this skill's base directory (shown when the skill loads).
 
-- Status script: `bash "$BASE/scripts/spec-status.sh" [docs/specs]` prints one tab-separated row
-  per spec: state, tasks done/total, blocked, parked, open and high-risk assumptions, last change.
+- Status script: `bash "$BASE/../spec-status/scripts/spec-status.sh" [docs/specs]` prints one
+  tab-separated row per spec: status, drift, progress, tasks done/total, blocked, parked, open
+  and high-risk assumptions, unfinished dependencies, last change.
 - Create-spec rules: `$BASE/../../commands/create-spec.md`.
 - Runner agent definition: `$BASE/../../agents/batch-runner.md`.
 - Batch files: `docs/batches/YYYY-MM-DD-<slug>.md` in the project (create the folder if needed).
