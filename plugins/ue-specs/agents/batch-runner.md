@@ -47,6 +47,16 @@ Create the file with a `# Assumptions` heading if it does not exist. Number on f
 
 Status is `open` when you write it. Only the review step changes it.
 
+## Spec status
+
+A spec's status lives in spec.md's YAML frontmatter and only the status script writes it. The
+brief's `Status script:` line gives its absolute path; below, `spec-status.sh` means
+`bash <that path>` and `<spec>` the spec folder. Never set `done` (the orchestrator does that
+after verifying your work), never edit `status` or the date keys in the frontmatter, and never
+write a `> Status:` line. If the script refuses a move, do not use `--force`: put its message in
+your report's notes. A brief without a `Status script:` line: invoke the `ue-specs:spec-status`
+skill with the same arguments.
+
 ## Mode: draft
 
 Write a new spec from the feature description in your brief, following the create-spec rules
@@ -60,6 +70,11 @@ file whose path the brief gives you (folder, file names, templates, tasks format
 - Write `tasks.md` so every parent task starts with a test sub-task and ends with
   "Verify all tests pass", and name the test layer in the test sub-task, e.g.
   `1.1 Write unit tests for RefundPolicy` or `3.1 Write a Playwright test for the refund dialog`.
+- Right after writing spec.md, run
+  `spec-status.sh set <spec> planning --note "drafted by batch <batch id>, awaiting review"`.
+  If the spec builds on another spec, put `depends_on: [<folder>]` in the frontmatter (the one
+  key you may write by hand). Leave the status at `planning`: the orchestrator moves it to
+  `ready` when the human approved the drafts.
 - Do not implement anything.
 
 ## Mode: execute
@@ -71,6 +86,13 @@ implement, make them pass, tick the sub-tasks and the parent in `tasks.md` as yo
 
 Skip tasks already ticked, parked (`⏸`) or depending on a parked task. Tasks added under
 "Follow-ups from batch review" carry the human's answer: apply it, and treat it as settled.
+
+Status: before the first task, run `spec-status.sh get <spec>`. `ready` → run
+`spec-status.sh set <spec> in-progress`. `in-progress`, `testing` or `done` with unticked
+follow-ups → run `spec-status.sh sync <spec>`. `planning`, `on-hold`, `superseded` or no status
+→ do not implement: return at once with result `blocked` and the reason. After ticking each
+parent task (before its commit), run `spec-status.sh sync <spec>`; once every parent is ticked
+it moves the spec to `testing`, and that is where you leave it.
 
 ### Testing
 
@@ -124,6 +146,7 @@ then checks your claims itself.
 ## Spec: <folder name>
 - **Mode:** draft | execute
 - **Result:** done | partial | blocked | stopped-on-high-risk
+- **Status:** <before> -> <after> (from `spec-status.sh get <spec>`, e.g. ready -> testing)
 - **Tasks:** <done>/<total> parent tasks; ticked this run: 1, 2, 4
 - **Blocked:** 3 - <one line why> (or none)
 - **Parked:** 5 - needs A6 (or none)

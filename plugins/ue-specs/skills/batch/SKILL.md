@@ -16,7 +16,11 @@ Paths below: `BASE` is this skill's base directory (shown when the skill loads).
 
 - Status script: `bash "$BASE/../spec-status/scripts/spec-status.sh" [docs/specs]` prints one
   tab-separated row per spec: status, drift, progress, tasks done/total, blocked, parked, open
-  and high-risk assumptions, unfinished dependencies, last change.
+  and high-risk assumptions, unfinished dependencies, last change. The same script is the only
+  way to change a spec's status (`set <spec> <status>`, `sync <spec>`, `check`); the enum and
+  the legal moves are in `$BASE/../spec-status/SKILL.md`. Below, `spec-status.sh` means
+  `bash "$BASE/../spec-status/scripts/spec-status.sh"`. Never edit a spec's frontmatter status
+  or write a `> Status:` line by hand.
 - Create-spec rules: `$BASE/../../commands/create-spec.md`.
 - Runner agent definition: `$BASE/../../agents/batch-runner.md`.
 - Batch files: `docs/batches/YYYY-MM-DD-<slug>.md` in the project (create the folder if needed).
@@ -49,21 +53,30 @@ Run the status script. Also read `docs/product/roadmap.md` if it exists and list
 items that no spec covers. Show the human one table:
 
 ```
-#  Spec                      State        Tasks  Blocked  Parked  Open asm (high)  Last change
-1  2026-11-02-billing        in-progress  1/3    1        1       2 (1)            uncommitted
-2  2026-11-03-search         not-started  0/4    0        0       0                2026-11-03
+#  Spec                      Status       Drift                  Tasks  Blocked  Parked  Open asm (high)  Waiting on  Last change
+1  2026-11-02-billing        in-progress  -                      1/3    1        1       2 (1)            -           uncommitted
+2  2026-11-03-search         ready        -                      0/4    0        0       0                -           2026-11-03
+3  2026-11-04-invoices       ready        ticks say in-progress  1/4    0        0       0                -           2026-11-04
 -  roadmap: "Team invites"   no spec
 ```
 
+Status is the spec's declared status from its frontmatter (`legacy` when it still has only a
+`> Status:` line); Drift is the first disagreement between that status and the ticks.
+
 Then propose a next batch, with one line of reasoning per item, in this order:
 
-1. Specs with "Follow-ups from batch review" tasks (the human already answered).
-2. In-progress specs that are not wholly blocked.
-3. Not-started specs, oldest first, respecting dependencies you can see in their technical specs.
-4. Roadmap items without a spec, as drafts, in roadmap order.
+1. Specs in `testing`: verify and close them (step 7's verification, no runner needed unless
+   it fails).
+2. Specs with "Follow-ups from batch review" tasks (the human already answered).
+3. `in-progress` specs that are not wholly blocked.
+4. `ready` specs, oldest first, with nothing in Waiting on, respecting dependencies you can see
+   in their technical specs.
+5. Roadmap items without a spec, as drafts, in roadmap order.
 
-List separately what needs the human and cannot run: specs blocked on every remaining task,
-parked tasks behind open high-risk assumptions. A batch of 3-6 specs is a sensible default size.
+List separately what needs the human and cannot run: `planning` specs (awaiting the owner's
+approval), `on-hold` specs, anything with drift or a `legacy` status (offer
+`spec-status.sh migrate` for legacy ones), specs blocked on every remaining task, parked tasks
+behind open high-risk assumptions. A batch of 3-6 specs is a sensible default size.
 
 ## 4. Build the queue
 
@@ -123,6 +136,9 @@ Option keys used in the batch file and briefs: `tests=auto|full|unit`,
    record that; the runners will set testing up and log it as an assumption.
 4. Run the full suite once for a **baseline** and record pass/total and the names of tests that
    already fail. Runners are told those are not theirs; your verification ignores them.
+5. Run `spec-status.sh check` and report its findings for the specs in the queue before
+   starting. Drift on a queued spec is fixed with `spec-status.sh sync <spec>` (say so in the
+   log); a legacy or invalid status stops that item until the human migrates or repairs it.
 
 ## 7. Run
 
@@ -140,6 +156,7 @@ Batch: <batch id> (file: <absolute path>)
 Options: tests=<..> high-risk=<..> git=<..>
 Test command: <commands, or "none found">
 Baseline failures: <test names, or none>
+Status script: <absolute path to spec-status.sh>
 Create-spec rules: <absolute path to create-spec.md>        (draft only)
 Feature: <the feature in a few lines, plus its source excerpt> (draft only)
 Context: <only what this spec needs from earlier items: a spec it builds on, its follow-ups,
@@ -148,7 +165,8 @@ Context: <only what this spec needs from earlier items: a spec it builds on, its
 
 When a runner returns, **verify before you record**. Its report is a claim:
 
-- Run the status script for that spec: do the ticks match the report?
+- Run the status script for that spec: do the ticks match the report, does its Status match
+  the report's `Status: <before> -> <after>` line, and is Drift `-`?
 - Run the full suite yourself, or ask the `ue-specs:test-runner` agent to: any failure that is
   not in the baseline means the item is `needs-attention`, whatever the report said.
 - Check that the commits it lists exist (`git log`) and that the assumptions it lists are in
@@ -156,6 +174,20 @@ When a runner returns, **verify before you record**. Its report is a claim:
 
 A mismatch gets one fix-up dispatch to the same spec with the discrepancy in `Context`. If it is
 still wrong, mark the item `needs-attention` and move on. Then update the queue row and the log.
+
+Then move the spec's status yourself (runners never set `done`):
+
+- Before dispatching the execute item for a spec drafted in this batch with `drafts=execute`:
+  `spec-status.sh set <spec> ready --note "approved through batch <batch id> wizard"`.
+- Verification passed, every parent ticked and the runner's commits exist:
+  `spec-status.sh set <spec> done`. The script refuses while the spec folder has uncommitted
+  changes; with `worktree-per-spec`, run it in that worktree.
+- `git=none`: leave it in `testing` with
+  `spec-status.sh set <spec> testing --note "uncommitted, batch <batch id>"`.
+- Verification failed: `spec-status.sh set <spec> in-progress --note "<the failure, one line>"`.
+- Partial or blocked items: `spec-status.sh sync <spec>` so the status follows the ticks.
+
+Record each move (`old -> new`) in the log.
 
 Between items:
 
@@ -195,6 +227,8 @@ Apply each answer:
   "Verify all tests pass".
 - Deferred → stays `open`; add `- **Deferred:** <date>`.
 - Remove the `⏸ Parked: needs answer to A<n>` marker from tasks whose assumption is now resolved.
+- After appending follow-up tasks to a spec, run `spec-status.sh sync <spec>`: a `done` or
+  `testing` spec with a new unticked task goes back to `in-progress`.
 
 Commit these doc changes unless `git=none`. Record the outcome in the batch file's Review section.
 
@@ -208,8 +242,10 @@ When the queue is done: run step 9 if `review=end`, then show:
 - Blocked and needs-attention items with their one-line reasons.
 - Branches and worktrees created. Never push, merge or open a PR; offer to.
 
-Set `Status: done`, then run the status survey again and propose the next batch (follow-ups
-from this review first).
+Set `Status: done`, then run the status survey again, with its Status and Drift columns, and
+propose the next batch (follow-ups from this review first). If `docs/README.md` or `README.md`
+holds `<!-- spec-index:start -->` and `<!-- spec-index:end -->`, run
+`spec-status.sh index --check <that file>` and offer `index --write` when it is out of date.
 
 ## Batch file format
 

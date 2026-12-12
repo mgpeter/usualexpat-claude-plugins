@@ -1041,6 +1041,68 @@ code 0
 has "19 specs: 0 mapped, 0 unmapped, 19 already migrated."
 
 # ---------------------------------------------------------------------------------------------
+# touchpoints: commands, skills and agents set status only through the script
+
+PLUGIN="$ROOT/plugins/ue-specs"
+DOCS="$(cd "$PLUGIN" && find commands skills agents README.md -name '*.md' | LC_ALL=C sort)"
+
+t "no ue-specs command, skill or agent writes a > Status: line"
+for f in $DOCS; do
+  hits="$(grep -nE '^[[:space:]]*>[[:space:]]*Status:' "$PLUGIN/$f" || true)"
+  eq "$f" "" "$hits"
+done
+
+t "nothing names the old script path"
+for f in $DOCS; do
+  hits="$(grep -n 'batch/scripts' "$PLUGIN/$f" || true)"
+  eq "$f" "" "$hits"
+done
+eq "old script deleted" "no" "$([ -e "$PLUGIN/skills/batch/scripts/spec-status.sh" ] && echo yes || echo no)"
+
+t "every script path the docs name exists"
+paths=0
+for f in $DOCS; do
+  dir="$(dirname "$PLUGIN/$f")"
+  # $BASE is the skill's folder; ${CLAUDE_PLUGIN_ROOT} and any other variable stand for the plugin root
+  for p in $(grep -oE '(\$\{?[A-Za-z_]+\}?)?[A-Za-z0-9_./-]*scripts/[A-Za-z0-9_.-]+\.sh' "$PLUGIN/$f" | sort -u); do
+    case "$p" in
+      '$BASE/'*) target="$dir/${p#\$BASE/}" ;;
+      '$'*/*) target="$PLUGIN/${p#*/}" ;;
+      skills/*) target="$PLUGIN/$p" ;;
+      *) target="$dir/$p" ;;
+    esac
+    paths=$((paths + 1))
+    if [ -f "$target" ]; then ok; else bad "$f names $p, which resolves to $target and does not exist"; fi
+  done
+done
+if [ "$paths" -ge 3 ]; then ok; else bad "expected the docs to name the script at least 3 times, found $paths"; fi
+
+t "every status touchpoint calls the script"
+for f in commands/create-spec.md commands/execute-tasks.md skills/batch/SKILL.md agents/batch-runner.md \
+  skills/spec-status/SKILL.md README.md; do
+  if [ -f "$PLUGIN/$f" ] && grep -qE 'spec-status\.sh|ue-specs:spec-status' "$PLUGIN/$f"; then ok
+  else bad "$f does not call spec-status.sh or the ue-specs:spec-status skill"
+  fi
+done
+for pair in "commands/create-spec.md:set <spec> planning" "commands/create-spec.md:set <spec> ready" \
+  "commands/execute-tasks.md:set <spec> in-progress" "commands/execute-tasks.md:sync <spec>" \
+  "commands/execute-tasks.md:set <spec> done" "agents/batch-runner.md:set <spec> planning" \
+  "agents/batch-runner.md:set <spec> in-progress" "agents/batch-runner.md:sync <spec>" \
+  "skills/batch/SKILL.md:set <spec> done" "skills/batch/SKILL.md:set <spec> ready" \
+  "skills/batch/SKILL.md:set <spec> in-progress" "skills/batch/SKILL.md:sync <spec>"; do
+  f="${pair%%:*}" call="${pair#*:}"
+  if grep -qF -- "$call" "$PLUGIN/$f"; then ok; else bad "$f does not run '$call'"; fi
+done
+
+t "the spec-status skill documents the enum and every subcommand"
+for word in planning ready in-progress testing done on-hold superseded \
+  survey get set sync check migrate index resume --force --note --by --keep-note; do
+  if grep -qF -- "$word" "$PLUGIN/skills/spec-status/SKILL.md" 2>/dev/null; then ok
+  else bad "skills/spec-status/SKILL.md does not mention '$word'"
+  fi
+done
+
+# ---------------------------------------------------------------------------------------------
 
 echo
 echo "$PASS passed, $FAILED failed"

@@ -28,6 +28,9 @@ jobs:
             claude plugin validate "$dir" --strict
           done
 
+      - name: Spec status script tests (bash 5, mawk)
+        run: bash tests/ue-specs/spec-status.test.sh
+
       - name: Repository checks
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
@@ -56,3 +59,13 @@ jobs:
           name: ue-herdr
           path: dist/ue-herdr-*.zip
           if-no-files-found: error
+
+  spec-status-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Spec status script tests (/bin/bash 3.2, BSD awk and sed)
+        env:
+          TEST_BASH: /bin/bash
+        run: /bin/bash tests/ue-specs/spec-status.test.sh

@@ -14,6 +14,16 @@ argument-hint: "[feature idea, or blank to take the next roadmap item]"
 
 Generate detailed feature specifications aligned with product roadmap and mission.
 
+Spec status lives in spec.md's YAML frontmatter and only the status script writes it:
+
+```bash
+bash "${CLAUDE_PLUGIN_ROOT}/skills/spec-status/scripts/spec-status.sh" <subcommand> ...
+```
+
+Below, `spec-status.sh` means that full command. Never write `status` or a `> Status:` line
+by hand; the enum and the transitions are in the `ue-specs:spec-status` skill. `<spec>` is the
+spec folder, `docs/specs/YYYY-MM-DD-spec-name`.
+
 <agent_detection>
   <check_once>
     AT START OF PROCESS:
@@ -251,12 +261,20 @@ Generate detailed feature specifications aligned with product roadmap and missio
 </step_metadata>
 
 <file_template>
+  <frontmatter_conditional>
+    Only when the spec builds on another spec, start the file with:
+
+    ---
+    depends_on: [YYYY-MM-DD-other-spec]
+    ---
+
+    Use folder names under docs/specs/. Write no other frontmatter key: the script adds the status.
+  </frontmatter_conditional>
   <header>
     # Spec Requirements Document
 
     > Spec: [SPEC_NAME]
     > Created: [CURRENT_DATE]
-    > Status: Planning
   </header>
   <required_sections>
     - Overview
@@ -340,6 +358,8 @@ Generate detailed feature specifications aligned with product roadmap and missio
   ACTION: Create spec.md with all sections
   FILL: Use spec details from steps 1-3
   MAINTAIN: Clear, concise descriptions
+  THEN RUN: spec-status.sh set <spec> planning
+  VERIFY: it prints `<spec>: none -> planning`
 </instructions>
 
 </step>
@@ -652,6 +672,8 @@ Generate detailed feature specifications aligned with product roadmap and missio
   ACTION: Create task breakdown following TDD
   STRUCTURE: Major tasks with subtasks
   ORDER: Consider dependencies
+  THEN RUN: spec-status.sh set <spec> ready
+  NOTE: tasks.md has no status line; the owner approved the spec in step 11
 </instructions>
 
 </step>
@@ -823,9 +845,11 @@ Generate detailed feature specifications aligned with product roadmap and missio
     - [ ] Accurate date determined via file system
     - [ ] Spec folder created with correct date prefix
     - [ ] spec.md contains all required sections
+    - [ ] spec-status.sh set <spec> planning run after spec.md was written
     - [ ] All applicable sub-specs created
     - [ ] User approved documentation
     - [ ] tasks.md created with TDD approach
+    - [ ] spec-status.sh set <spec> ready run after tasks.md was written
     - [ ] Cross-references added to spec.md
     - [ ] Strategic decisions evaluated
   </verify>

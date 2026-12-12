@@ -1,8 +1,12 @@
+---
+status: in-progress
+status_updated: 2026-12-12
+approved: 2026-12-11
+---
 # Spec Requirements Document
 
 > Spec: One status enum for ue-specs specs
 > Created: 2026-12-11
-> Status: In progress (approved 2026-12-11)
 
 ## Overview
 

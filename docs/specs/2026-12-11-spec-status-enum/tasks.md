@@ -21,15 +21,15 @@
   - [x] 2.6 Implement `index` with `--write` and `--check` (assumed: A4)
   - [x] 2.7 Verify all tests pass
 
-- [ ] 3. Wire every touchpoint to the script
-  - [ ] 3.1 Write a test that fails if any ue-specs command, skill or agent still writes a `> Status:` line or names the old script path, and that every script path they name exists
-  - [ ] 3.2 Check whether Claude Code substitutes `${CLAUDE_PLUGIN_ROOT}` in command files and pick the call form for commands
-  - [ ] 3.3 Add `skills/spec-status/SKILL.md`: the enum, the transition table, the subcommands and how external callers use it
-  - [ ] 3.4 Update `commands/create-spec.md` and `commands/execute-tasks.md` (templates, `set` and `sync` calls, the new first and final steps)
-  - [ ] 3.5 Update `skills/batch/SKILL.md` and `agents/batch-runner.md` (script path, survey columns, proposal order, brief line, verification and review transitions, runner report)
-  - [ ] 3.6 Update the ue-specs README, bump `plugin.json` to 2.0.0, and add CI steps for the script tests on ubuntu-latest and on macos-latest under `/bin/bash`
-  - [ ] 3.7 Migrate this repo's own spec folder with the script
-  - [ ] 3.8 Verify all tests pass, and `scripts/check.sh` and `claude plugin validate --strict` pass
+- [x] 3. Wire every touchpoint to the script
+  - [x] 3.1 Write a test that fails if any ue-specs command, skill or agent still writes a `> Status:` line or names the old script path, and that every script path they name exists
+  - [x] 3.2 Check whether Claude Code substitutes `${CLAUDE_PLUGIN_ROOT}` in command files and pick the call form for commands (assumed: A5)
+  - [x] 3.3 Add `skills/spec-status/SKILL.md`: the enum, the transition table, the subcommands and how external callers use it
+  - [x] 3.4 Update `commands/create-spec.md` and `commands/execute-tasks.md` (templates, `set` and `sync` calls, the new first and final steps) (assumed: A5)
+  - [x] 3.5 Update `skills/batch/SKILL.md` and `agents/batch-runner.md` (script path, survey columns, proposal order, brief line, verification and review transitions, runner report)
+  - [x] 3.6 Update the ue-specs README, bump `plugin.json` to 2.0.0, and add CI steps for the script tests on ubuntu-latest and on macos-latest under `/bin/bash`
+  - [x] 3.7 Migrate this repo's own spec folder with the script
+  - [x] 3.8 Verify all tests pass, and `scripts/check.sh` and `claude plugin validate --strict` pass
 
 - [ ] 4. spec-watcher reads the enum (in `~/repos/usualexpat/spec-watcher`, its own commits and release)
   - [ ] 4.1 Write xUnit tests for frontmatter parsing, blockquote fallback, CRLF, the new drift rules, editor writes, `--fail-on` tokens and JSON status values

@@ -35,3 +35,12 @@
 - **Why:** Matches the survey's vocabulary and keeps the table valid Markdown.
 - **Touches:** plugins/ue-specs/skills/spec-status/scripts/spec-status.sh, tests/ue-specs/spec-status.test.sh
 - **If wrong:** Change the cell values in `index_table` (small).
+
+## A5 · open · low
+- **Batch:** 2026-12-12-spec-status-enum
+- **Task:** 3.2, 3.4
+- **Question:** Does Claude Code substitute `${CLAUDE_PLUGIN_ROOT}` in plugin command files, so commands can call the script directly?
+- **Assumed:** Yes. The plugins reference (https://code.claude.com/docs/en/plugins-reference) says `${...}` references in "skill, command, and agent content" are substituted inline when the content loads, and that the variables are not in the Bash tool's environment. Commands therefore write the path as `${CLAUDE_PLUGIN_ROOT}/skills/spec-status/scripts/spec-status.sh` in their Markdown body. Skills keep `$BASE/../spec-status/scripts/spec-status.sh` as the technical spec says. Checked against the docs only, not by loading the plugin in a live session.
+- **Why:** Section 4 picks the direct call when substitution works; it is documented.
+- **Touches:** plugins/ue-specs/commands/create-spec.md, plugins/ue-specs/commands/execute-tasks.md
+- **If wrong:** Replace the script calls in the two commands with "invoke the `ue-specs:spec-status` skill with `set <spec> ...`" (small).
