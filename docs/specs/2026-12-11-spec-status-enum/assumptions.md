@@ -1,6 +1,6 @@
 # Assumptions
 
-## A1 · open · low
+## A1 · accepted · low
 - **Batch:** 2026-12-12-spec-status-enum
 - **Task:** 2.4
 - **Question:** How should the parser treat text outside the parenthesis, and an item that starts with a date followed by a comma? Real values: `Implemented (2026-12-11), QA fixes 2026-12-12` and `Complete (2026-12-09, with the QA follow-ups below)`.
@@ -9,7 +9,7 @@
 - **Touches:** plugins/ue-specs/skills/spec-status/scripts/spec-status.sh, tests/ue-specs/spec-status.test.sh
 - **If wrong:** Drop the two extra rules in the legacy awk parser and their two tests (small).
 
-## A2 · open · low
+## A2 · accepted · low
 - **Batch:** 2026-12-12-spec-status-enum
 - **Task:** 2.4, 2.5
 - **Question:** What happens to a date item that cannot be used: a bare date for a status with no date key (`planning`, `testing`, `on-hold`, `superseded`), a date whose key is already filled with a different date, or a key that does not fit the final status (for example `completed` when spec.md says `Ready` and tasks.md says `Complete (2026-12-10)`)?
@@ -18,7 +18,7 @@
 - **Touches:** plugins/ue-specs/skills/spec-status/scripts/spec-status.sh, tests/ue-specs/spec-status.test.sh
 - **If wrong:** Drop such items instead of noting them: one branch in `migrate_one` (small).
 
-## A3 · open · low
+## A3 · accepted · low
 - **Batch:** 2026-12-12-spec-status-enum
 - **Task:** 2.5
 - **Question:** What does `migrate` do with a spec that has no status line anywhere, with a spec whose only line is in tasks.md, and with entries in the specs folder that are not spec folders?
@@ -27,7 +27,7 @@
 - **Touches:** plugins/ue-specs/skills/spec-status/scripts/spec-status.sh, tests/ue-specs/spec-status.test.sh
 - **If wrong:** Count a status-less spec as skipped instead of unmapped: one counter and one test (small).
 
-## A4 · open · low
+## A4 · accepted · low
 - **Batch:** 2026-12-12-spec-status-enum
 - **Task:** 2.6
 - **Question:** Section 7 leaves some index details open: links when the table is only printed, the cells for a spec without a frontmatter status or without tasks.md, and `|` inside a title or note.
@@ -36,7 +36,7 @@
 - **Touches:** plugins/ue-specs/skills/spec-status/scripts/spec-status.sh, tests/ue-specs/spec-status.test.sh
 - **If wrong:** Change the cell values in `index_table` (small).
 
-## A5 · open · low
+## A5 · accepted · low
 - **Batch:** 2026-12-12-spec-status-enum
 - **Task:** 3.2, 3.4
 - **Question:** Does Claude Code substitute `${CLAUDE_PLUGIN_ROOT}` in plugin command files, so commands can call the script directly?
@@ -45,7 +45,7 @@
 - **Touches:** plugins/ue-specs/commands/create-spec.md, plugins/ue-specs/commands/execute-tasks.md
 - **If wrong:** Replace the script calls in the two commands with "invoke the `ue-specs:spec-status` skill with `set <spec> ...`" (small).
 
-## A6 · open · medium
+## A6 · accepted · medium
 - **Batch:** 2026-12-12-spec-status-enum
 - **Task:** 4.5
 - **Question:** Section 8 says the spec-watcher editor writes `status` and `status_updated` and clears `status_note`. Should it also stamp the lifecycle dates (`approved`, `started`, `completed`, `held_from`) the way `spec-status.sh set --force` does?
@@ -54,7 +54,7 @@
 - **Touches:** SpecWatcher.CLI/SpecEditor.cs, SpecWatcher.Tests/FrontmatterEditorTests.cs (spec-watcher repo)
 - **If wrong:** Drop the date branch in `SpecEditor.SetFrontmatterStatus` and its tests (small).
 
-## A7 · open · low
+## A7 · accepted · low
 - **Batch:** 2026-12-12-spec-status-enum
 - **Task:** 4.2, 4.3
 - **Question:** How strict should spec-watcher be when reading statuses: the legacy `> Status:` line, and a frontmatter value outside the enum?
@@ -63,7 +63,7 @@
 - **Touches:** SpecWatcher.CLI/SpecParser.cs, SpecWatcher.Tests/SpecParserStatusTests.cs (spec-watcher repo)
 - **If wrong:** Remove the prefix fallback in `NormaliseStatus`, or loosen `ParseEnumValue` (small).
 
-## A8 · open · medium
+## A8 · accepted · medium
 - **Batch:** 2026-12-12-spec-status-enum
 - **Task:** 4.6, 4.7
 - **Question:** The README documents the `--format json` schema as stable and additive-only. How should the breaking status change show up in the JSON and the version?
@@ -72,7 +72,7 @@
 - **Touches:** SpecWatcher.CLI/BoardJson.cs, SpecWatcher.CLI/MarkdownBoard.cs, SpecWatcher.CLI/SpecWatcher.Console.csproj, README.md, CHANGELOG.md (spec-watcher repo)
 - **If wrong:** Keep `schemaVersion: 1` and add `complete` back to `summary` as an alias of `done`, then release as 1.3.0 (small).
 
-## A9 · open · low
+## A9 · accepted · low
 - **Batch:** 2026-12-12-spec-status-enum
 - **Task:** 4.7
 - **Question:** spec-watcher has no CHANGELOG or release-notes file: the release workflow uses GitHub's generated release notes. Where do the notes on the changed JSON values go?
@@ -81,7 +81,7 @@
 - **Touches:** CHANGELOG.md (spec-watcher repo)
 - **If wrong:** Move the text into the GitHub release body or `docs/`, and delete CHANGELOG.md (small).
 
-## A10 · open · low
+## A10 · accepted · low
 - **Batch:** 2026-12-12-spec-status-enum
 - **Task:** 4.5, 4.6
 - **Question:** How should the TUI show and offer the seven values?
