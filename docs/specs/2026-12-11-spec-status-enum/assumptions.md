@@ -44,3 +44,48 @@
 - **Why:** Section 4 picks the direct call when substitution works; it is documented.
 - **Touches:** plugins/ue-specs/commands/create-spec.md, plugins/ue-specs/commands/execute-tasks.md
 - **If wrong:** Replace the script calls in the two commands with "invoke the `ue-specs:spec-status` skill with `set <spec> ...`" (small).
+
+## A6 · open · medium
+- **Batch:** 2026-12-12-spec-status-enum
+- **Task:** 4.5
+- **Question:** Section 8 says the spec-watcher editor writes `status` and `status_updated` and clears `status_note`. Should it also stamp the lifecycle dates (`approved`, `started`, `completed`, `held_from`) the way `spec-status.sh set --force` does?
+- **Assumed:** Yes. The editor mirrors the script's `write_status`: `approved` on entering `ready`, `started` on entering `in-progress` when absent and `completed` removed, `completed` on `done`, `held_from` on entering `on-hold`, `held_from` removed on leaving it. Picking the current value writes nothing. Transitions are not enforced.
+- **Why:** Section 8 calls the editor "the `--force` case", and the script's `--force` stamps these dates. Without them a spec set to `done` in spec-watcher would have no `completed`, and a reopened one would keep a stale `completed`, against the rules in section 2.
+- **Touches:** SpecWatcher.CLI/SpecEditor.cs, SpecWatcher.Tests/FrontmatterEditorTests.cs (spec-watcher repo)
+- **If wrong:** Drop the date branch in `SpecEditor.SetFrontmatterStatus` and its tests (small).
+
+## A7 · open · low
+- **Batch:** 2026-12-12-spec-status-enum
+- **Task:** 4.2, 4.3
+- **Question:** How strict should spec-watcher be when reading statuses: the legacy `> Status:` line, and a frontmatter value outside the enum?
+- **Assumed:** Legacy lines map through the section 6 head table first (head = text before the first `(` or `;`), then fall back to spec-watcher's old prefix rules (`complete`, `done`, `shipped`, `in progress`, `wip`, `started`, `planning`, `planned`, `proposed`, `draft`) so values it read before still read the same. A frontmatter `status` must be one of the seven lowercase values (quotes and surrounding spaces stripped, as `fm_get` does); anything else reads as `Unknown`, and the board shows the raw value instead of `status_note` so the bad value is visible. A spec with frontmatter but no `status` key falls back to the blockquote line.
+- **Why:** The brief asks `NormaliseStatus` to mirror the head table; the prefix fallback keeps the viewer from regressing on legacy specs the script would call unmapped. Strict frontmatter matching agrees with `check`, which reports any other value as invalid.
+- **Touches:** SpecWatcher.CLI/SpecParser.cs, SpecWatcher.Tests/SpecParserStatusTests.cs (spec-watcher repo)
+- **If wrong:** Remove the prefix fallback in `NormaliseStatus`, or loosen `ParseEnumValue` (small).
+
+## A8 · open · medium
+- **Batch:** 2026-12-12-spec-status-enum
+- **Task:** 4.6, 4.7
+- **Question:** The README documents the `--format json` schema as stable and additive-only. How should the breaking status change show up in the JSON and the version?
+- **Assumed:** `schemaVersion` goes from 1 to 2. `status` uses the seven kebab values plus `unknown` (`complete` becomes `done`). `summary` becomes `planning, ready, inProgress, testing, done, onHold, superseded, unknown` (the `complete` field is gone). The project version goes from 1.2.0 to 2.0.0, and the JSON `version` field now comes from the assembly version instead of the stale `1.0.0` constant. Markdown output uses the kebab values too.
+- **Why:** Section 8 says to bump the major version when the JSON shape is documented as stable, which it is; a schema consumer can branch on `schemaVersion`.
+- **Touches:** SpecWatcher.CLI/BoardJson.cs, SpecWatcher.CLI/MarkdownBoard.cs, SpecWatcher.CLI/SpecWatcher.Console.csproj, README.md, CHANGELOG.md (spec-watcher repo)
+- **If wrong:** Keep `schemaVersion: 1` and add `complete` back to `summary` as an alias of `done`, then release as 1.3.0 (small).
+
+## A9 · open · low
+- **Batch:** 2026-12-12-spec-status-enum
+- **Task:** 4.7
+- **Question:** spec-watcher has no CHANGELOG or release-notes file: the release workflow uses GitHub's generated release notes. Where do the notes on the changed JSON values go?
+- **Assumed:** A new `CHANGELOG.md` at the spec-watcher repo root, with a 2.0.0 entry. The release workflow is unchanged, so whoever cuts the release copies the entry into the GitHub release body (or switches the workflow to `body_path` later).
+- **Why:** Keeps the note in the repo next to the version bump without changing how releases are published.
+- **Touches:** CHANGELOG.md (spec-watcher repo)
+- **If wrong:** Move the text into the GitHub release body or `docs/`, and delete CHANGELOG.md (small).
+
+## A10 · open · low
+- **Batch:** 2026-12-12-spec-status-enum
+- **Task:** 4.5, 4.6
+- **Question:** How should the TUI show and offer the seven values?
+- **Assumed:** Labels and glyphs: `◐ Planning`, `◇ Ready`, `● In progress`, `◑ Testing`, `✔ Done`, `◌ On hold`, `✕ Superseded`, coloured with the existing theme slots (Ready uses Accent, Testing Highlight, On hold Muted, Superseded Faint). The picker for a migrated spec lists the kebab values in enum order and opens on the current one. The legacy picker keeps Planning, In progress and Complete, and still offers the current value as a keep-as-is entry when it maps to none of those three (for example `Ready for implementation`). The list footer shows the five lifecycle counts, and on-hold and superseded only when non-zero.
+- **Why:** Reuses the theme slots so no theme needs new colours, and the picker shows exactly what gets written to the frontmatter.
+- **Touches:** SpecWatcher.CLI/WatchCommand.cs (spec-watcher repo)
+- **If wrong:** Change the label, glyph and colour switches in WatchCommand (small).

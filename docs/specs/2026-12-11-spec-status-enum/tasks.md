@@ -31,12 +31,12 @@
   - [x] 3.7 Migrate this repo's own spec folder with the script
   - [x] 3.8 Verify all tests pass, and `scripts/check.sh` and `claude plugin validate --strict` pass
 
-- [ ] 4. spec-watcher reads the enum (in `~/repos/usualexpat/spec-watcher`, its own commits and release)
-  - [ ] 4.1 Write xUnit tests for frontmatter parsing, blockquote fallback, CRLF, the new drift rules, editor writes, `--fail-on` tokens and JSON status values
-  - [ ] 4.2 Extend `SpecStatus` to the seven values plus `Unknown` and extend `NormaliseStatus` with the legacy head table
-  - [ ] 4.3 Read the frontmatter in `SpecParser`, keeping the all-ticked inference for legacy specs only
-  - [ ] 4.4 Update `DriftAnalyzer` rules
-  - [ ] 4.5 Change the status editor to a seven-value picker that writes frontmatter for migrated specs
-  - [ ] 4.6 Update `--fail-on`, `BoardJson`, `MarkdownBoard` and the README
-  - [ ] 4.7 Bump the version and note the changed JSON status values in the release notes
-  - [ ] 4.8 Verify all tests pass (`dotnet test`)
+- [x] 4. spec-watcher reads the enum (in `~/repos/usualexpat/spec-watcher`, its own commits and release)
+  - [x] 4.1 Write xUnit tests for frontmatter parsing, blockquote fallback, CRLF, the new drift rules, editor writes, `--fail-on` tokens and JSON status values
+  - [x] 4.2 Extend `SpecStatus` to the seven values plus `Unknown` and extend `NormaliseStatus` with the legacy head table (assumed: A7)
+  - [x] 4.3 Read the frontmatter in `SpecParser`, keeping the all-ticked inference for legacy specs only (assumed: A7)
+  - [x] 4.4 Update `DriftAnalyzer` rules
+  - [x] 4.5 Change the status editor to a seven-value picker that writes frontmatter for migrated specs (assumed: A6, A10)
+  - [x] 4.6 Update `--fail-on`, `BoardJson`, `MarkdownBoard` and the README (assumed: A8, A10)
+  - [x] 4.7 Bump the version and note the changed JSON status values in the release notes (assumed: A8, A9)
+  - [x] 4.8 Verify all tests pass (`dotnet test`)
