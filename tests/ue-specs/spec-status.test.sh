@@ -611,6 +611,436 @@ run survey
 has "a	in-progress	-	some	1/3	0/0	1	1	2	1	-	uncommitted"
 
 # ---------------------------------------------------------------------------------------------
+# migrate: the cases in technical-spec section 6
+
+# legacy_tasks <name> <status text> <x|o|s>...: tasks.md with a "> Status:" line, as the legacy template wrote
+legacy_tasks() {
+  local name="$1" status="$2"; shift 2
+  tasks "$name" "$@"
+  { printf '# Spec Tasks\n\n> Created: 2026-12-01\n> Status: %s\n\n' "$status"; sed '1,2d' "docs/specs/$name/tasks.md"; } \
+    > "docs/specs/$name/tasks.md.new" && mv "docs/specs/$name/tasks.md.new" "docs/specs/$name/tasks.md"
+}
+
+# tree_sum: one checksum over every file under docs/
+tree_sum() { find docs -type f | LC_ALL=C sort | xargs cat | cksum; }
+
+t "migrate 1: Ready for implementation (reviewed date)"
+legacy_spec a "Ready for implementation (reviewed 2026-11-27)"
+tasks a o o
+run migrate --write
+code 0
+eq "status" "ready" "$(fm a status)"
+eq "approved" "2026-11-27" "$(fm a approved)"
+eq "note" "" "$(fm a status_note)"
+eq "status_updated" "2026-12-11" "$(fm a status_updated)"
+eq "first line" "---" "$(head -n1 docs/specs/a/spec.md)"
+file_lacks docs/specs/a/spec.md "> Status:"
+file_has docs/specs/a/spec.md "> Created: 2026-12-01"
+has "  spec.md   Ready for implementation (reviewed 2026-11-27)"
+has "  ->        status: ready  approved: 2026-11-27"
+
+t "migrate 2: Implemented (date)"
+legacy_spec a "Implemented (2026-12-10)"
+tasks a x
+run migrate --write
+code 0
+eq "status" "done" "$(fm a status)"
+eq "completed" "2026-12-10" "$(fm a completed)"
+eq "note" "" "$(fm a status_note)"
+
+t "migrate 3: Implemented (date; reviewed date)"
+legacy_spec a "Implemented (2026-12-03; reviewed 2026-11-29)"
+tasks a x
+run migrate --write
+eq "status" "done" "$(fm a status)"
+eq "completed" "2026-12-03" "$(fm a completed)"
+eq "approved" "2026-11-29" "$(fm a approved)"
+eq "note" "" "$(fm a status_note)"
+
+t "migrate 4: Implemented, no dates"
+legacy_spec a "Implemented"
+tasks a x
+run migrate --write
+eq "status" "done" "$(fm a status)"
+eq "completed" "" "$(fm a completed)"
+eq "approved" "" "$(fm a approved)"
+file_lacks docs/specs/a/spec.md "status_note"
+
+t "migrate 5: In progress (approved date; progress text)"
+legacy_spec a "In progress (approved 2026-12-11; tasks 1 to 3 done, ...)"
+tasks a x x x o o
+run migrate --write
+code 0
+eq "status" "in-progress" "$(fm a status)"
+eq "approved" "2026-12-11" "$(fm a approved)"
+eq "started" "" "$(fm a started)"
+eq "note" "tasks 1 to 3 done, ..." "$(fm a status_note)"
+
+t "migrate 6: tasks.md Complete (QA text)"
+legacy_spec a "Implemented (2026-12-10)"
+legacy_tasks a "Complete (QA fixes of 2026-12-10 applied and verified)" x
+run migrate --write
+code 0
+file_lacks docs/specs/a/tasks.md "> Status:"
+file_has docs/specs/a/tasks.md "> Created: 2026-12-01"
+eq "tasks.md head" "# Spec Tasks||> Created: 2026-12-01||## Tasks" "$(sed -n '1,5p' docs/specs/a/tasks.md | tr '\n' '|' | sed 's/|$//')"
+eq "status" "done" "$(fm a status)"
+eq "completed" "2026-12-10" "$(fm a completed)"
+eq "note" "QA fixes of 2026-12-10 applied and verified" "$(fm a status_note)"
+has "  tasks.md  Complete (QA fixes of 2026-12-10 applied and verified)"
+lacks "conflict"
+
+t "migrate 7: tasks.md Ready for Implementation (after ...) gives a dependency hint"
+legacy_spec a "Ready for implementation (reviewed 2026-11-27)"
+legacy_tasks a "Ready for Implementation (after the contract board spec)" o
+run migrate --write
+code 0
+file_lacks docs/specs/a/tasks.md "> Status:"
+eq "status" "ready" "$(fm a status)"
+eq "note" "after the contract board spec" "$(fm a status_note)"
+has "  hint      possible dependency: set depends_on by hand"
+has '            note: "after the contract board spec"'
+
+t "migrate 8: tasks.md Complete (date; text) fills an empty completed"
+legacy_spec a "Implemented"
+legacy_tasks a "Complete (2026-12-10; the owner signed off the final build)" x
+run migrate --write
+eq "status" "done" "$(fm a status)"
+eq "completed" "2026-12-10" "$(fm a completed)"
+eq "note" "the owner signed off the final build" "$(fm a status_note)"
+
+t "migrate 8b: tasks.md date does not overwrite spec.md's date"
+legacy_spec a "Implemented (2026-12-09)"
+legacy_tasks a "Complete (2026-12-09; the owner signed off the final build)" x
+run migrate --write
+eq "completed" "2026-12-09" "$(fm a completed)"
+eq "note" "the owner signed off the final build" "$(fm a status_note)"
+
+t "migrate 9: both lines, approved by the owner, dependency text"
+legacy_spec a "Ready for implementation (approved 2026-12-11)"
+legacy_tasks a "Ready for implementation (approved by the owner 2026-12-11; runs after repositioning guidance, before cargo mass)" o
+run migrate --write
+code 0
+eq "status" "ready" "$(fm a status)"
+eq "approved" "2026-12-11" "$(fm a approved)"
+eq "note" "runs after repositioning guidance, before cargo mass" "$(fm a status_note)"
+has "possible dependency"
+
+t "migrate 10: Planning in any case"
+legacy_spec a "Planning"
+legacy_spec b "planning"
+legacy_spec c "PLANNING"
+run migrate --write
+code 0
+eq "a" "planning" "$(fm a status)"
+eq "b" "planning" "$(fm b status)"
+eq "c" "planning" "$(fm c status)"
+has "3 specs: 3 mapped, 0 unmapped, 0 already migrated."
+
+for pair in "planned:planning" "Draft:planning" "Proposed:planning" "Ready:ready" "Approved:ready" \
+  "In-Progress:in-progress" "WIP:in-progress" "Started:in-progress" "Testing:testing" "QA:testing" \
+  "Verifying:testing" "In review:testing" "Complete:done" "Completed:done" "Done:done" "Shipped:done" \
+  "On hold:on-hold" "Paused:on-hold" "Parked:on-hold" "Superseded:superseded" "Replaced:superseded" \
+  "Obsolete:superseded" "Cancelled:superseded" "Dropped:superseded"; do
+  t "migrate head '${pair%%:*}'"
+  legacy_spec a "${pair%%:*}"
+  tasks a o
+  run migrate --write
+  code 0
+  eq "status" "${pair#*:}" "$(fm a status)"
+done
+
+t "migrate 11: head conflict between spec.md and tasks.md, drift reported"
+legacy_spec a "Ready"
+legacy_tasks a "Complete" x x
+run migrate --write
+code 0
+eq "status" "ready" "$(fm a status)"
+has "  conflict  spec.md says ready, tasks.md says done (spec.md wins)"
+has "  drift     ticks say in-progress"
+file_lacks docs/specs/a/tasks.md "> Status:"
+eq "drift not fixed" "ready" "$(fm a status)"
+
+t "migrate 12: unmapped value leaves the files alone and exits 1"
+legacy_spec a "Banana (2026-12-01)"
+legacy_tasks a "Complete" x
+legacy_spec b "Implemented"
+tasks b x
+spec_before="$(cat docs/specs/a/spec.md)" tasks_before="$(cat docs/specs/a/tasks.md)"
+run migrate --write
+code 1
+has "  unmapped  'banana' is not a known status: files left alone"
+has "2 specs: 1 mapped, 1 unmapped, 0 already migrated."
+eq "spec.md unchanged" "$spec_before" "$(cat docs/specs/a/spec.md)"
+eq "tasks.md unchanged" "$tasks_before" "$(cat docs/specs/a/tasks.md)"
+eq "the mapped spec is still written" "done" "$(fm b status)"
+
+t "migrate 13: frontmatter status and no blockquote line is already migrated"
+spec a "status: done" "status_updated: 2026-12-01"
+tasks a x
+before="$(cat docs/specs/a/spec.md)"
+run migrate --write
+code 0
+eq "unchanged" "$before" "$(cat docs/specs/a/spec.md)"
+has "1 specs: 0 mapped, 0 unmapped, 1 already migrated."
+
+t "migrate 14: frontmatter status and a leftover blockquote line"
+spec a "status: done" "status_updated: 2026-12-01" "completed: 2026-12-01"
+printf '> Status: Implemented\n' >> docs/specs/a/spec.md
+legacy_tasks a "Complete" x
+run migrate --write
+code 0
+file_lacks docs/specs/a/spec.md "> Status:"
+file_lacks docs/specs/a/tasks.md "> Status:"
+eq "frontmatter unchanged" "---|status: done|status_updated: 2026-12-01|completed: 2026-12-01|---" \
+  "$(sed -n '1,5p' docs/specs/a/spec.md | tr '\n' '|' | sed 's/|$//')"
+has "  cleanup   leftover > Status: line in spec.md"
+has "  cleanup   leftover > Status: line in tasks.md"
+has "1 specs: 0 mapped, 0 unmapped, 1 already migrated."
+
+t "migrate 15: CRLF files stay CRLF"
+legacy_spec a "Implemented (2026-12-10)"
+legacy_tasks a "Complete" x
+for f in spec.md tasks.md; do
+  awk '{ printf "%s\r\n", $0 }' "docs/specs/a/$f" > x && mv x "docs/specs/a/$f"
+done
+run migrate --write
+code 0
+eq "status" "done" "$(fm a status)"
+eq "completed" "2026-12-10" "$(fm a completed)"
+for f in spec.md tasks.md; do
+  eq "$f every line CRLF" "$(wc -l < "docs/specs/a/$f" | tr -d ' ')" "$(grep -c "$CR\$" "docs/specs/a/$f")"
+  file_lacks "docs/specs/a/$f" "> Status:"
+done
+
+t "migrate: text after the parenthesis and a date with a comma (A1)"
+legacy_spec a "Implemented (2026-12-11), QA fixes 2026-12-12"
+legacy_tasks a "Complete" x
+legacy_spec b "Implemented (2026-12-09)"
+legacy_tasks b "Complete (2026-12-09, with the QA follow-ups below)" x
+run migrate --write
+eq "a completed" "2026-12-11" "$(fm a completed)"
+eq "a note" "QA fixes 2026-12-12" "$(fm a status_note)"
+eq "b completed" "2026-12-09" "$(fm b completed)"
+eq "b note" "with the QA follow-ups below" "$(fm b status_note)"
+
+t "migrate: unusable dates go into the note (A2)"
+legacy_spec a "Ready"
+legacy_tasks a "Complete (2026-12-10)" o
+legacy_spec b "Implemented (2026-12-09)"
+legacy_tasks b "Complete (2026-12-10; implemented 2026-12-09)" x
+legacy_spec c "Testing (2026-12-08)"
+tasks c x
+run migrate --write
+eq "a status" "ready" "$(fm a status)"
+eq "a completed" "" "$(fm a completed)"
+eq "a note" "2026-12-10" "$(fm a status_note)"
+eq "b completed" "2026-12-09" "$(fm b completed)"
+eq "b note" "2026-12-10" "$(fm b status_note)"
+eq "c note" "2026-12-08" "$(fm c status_note)"
+
+t "migrate: only tasks.md has a line, or neither has one (A3)"
+spec a
+legacy_tasks a "Complete (2026-12-10)" x
+spec b
+tasks b o
+run migrate --write
+code 1
+eq "a status" "done" "$(fm a status)"
+eq "a completed" "2026-12-10" "$(fm a completed)"
+has "  unmapped  no > Status: line in spec.md or tasks.md"
+eq "b untouched" "" "$(fm b status)"
+
+t "migrate skips loose files and folders without spec.md (A3)"
+legacy_spec a "Implemented"
+tasks a x
+printf '# Design\n\n> Status: Draft\n' > docs/specs/2026-11-25-some-design.md
+mkdir -p docs/specs/empty-folder
+run migrate --write
+code 0
+has "1 specs: 1 mapped, 0 unmapped, 0 already migrated."
+file_has docs/specs/2026-11-25-some-design.md "> Status: Draft"
+
+t "migrate keeps unknown frontmatter keys, new status keys go first"
+mkdir -p docs/specs/a
+printf -- '---\ntitle: Alpha\n---\n# Spec Requirements Document\n\n> Spec: a\n> Status: Implemented (2026-12-10)\n' > docs/specs/a/spec.md
+tasks a x
+run migrate --write
+code 0
+eq "frontmatter" "---|status: done|status_updated: 2026-12-11|completed: 2026-12-10|title: Alpha|---" \
+  "$(sed -n '1,6p' docs/specs/a/spec.md | tr '\n' '|' | sed 's/|$//')"
+
+t "migrate dry run writes nothing and says so"
+legacy_spec a "Ready for implementation (reviewed 2026-11-27)"
+legacy_tasks a "Ready for Implementation (queued after repositioning guidance and station hulls)" o
+legacy_spec b "Implemented"
+tasks b x
+sum="$(tree_sum)"
+run migrate
+code 0
+eq "tree unchanged" "$sum" "$(tree_sum)"
+has "a
+  spec.md   Ready for implementation (reviewed 2026-11-27)
+  tasks.md  Ready for Implementation (queued after repositioning guidance and station hulls)
+  ->        status: ready  approved: 2026-11-27
+            note: \"queued after repositioning guidance and station hulls\"
+  hint      possible dependency: set depends_on by hand"
+has "2 specs: 2 mapped, 0 unmapped, 0 already migrated. Dry run: nothing written (use --write)."
+run migrate docs/specs
+code 0
+eq "tree still unchanged" "$sum" "$(tree_sum)"
+
+t "migrate dry run exits 1 when anything is unmapped"
+legacy_spec a "Banana"
+run migrate
+code 1
+
+t "a second migrate --write reports everything as already migrated"
+legacy_spec a "Implemented (2026-12-10)"
+legacy_tasks a "Complete" x
+legacy_spec b "Ready for implementation (reviewed 2026-11-27)"
+tasks b o
+run migrate --write
+code 0
+has "2 specs: 2 mapped, 0 unmapped, 0 already migrated. Changes written."
+sum="$(tree_sum)"
+run migrate --write
+code 0
+has "2 specs: 0 mapped, 0 unmapped, 2 already migrated."
+eq "second run changed nothing" "$sum" "$(tree_sum)"
+
+t "migrate takes a folder argument before or after --write"
+mkdir -p other/specs
+legacy_spec a "Implemented"
+mv docs/specs/a other/specs/
+run migrate --write other/specs
+code 0
+has "1 specs: 1 mapped"
+eq "status" "done" "$(ss get other/specs/a)"
+run migrate nowhere --write
+code 1
+has "no specs folder"
+
+# ---------------------------------------------------------------------------------------------
+# index
+
+INDEX_HEAD="| Spec | Status | Tasks |
+|---|---|---|"
+
+t "index prints a table linked from the current folder"
+spec 2026-12-01-alpha "status: done"
+tasks 2026-12-01-alpha x x
+spec 2026-12-02-beta "status: ready" 'status_note: "runs after alpha | before gamma"'
+tasks 2026-12-02-beta o o o
+mkdir -p docs/specs/2026-12-03-gamma
+printf '# Spec Requirements Document\n\nNo header.\n' > docs/specs/2026-12-03-gamma/spec.md
+legacy_spec 2026-12-04-delta "Implemented"
+printf '# Notes\n' > docs/specs/2026-12-05-loose.md
+run index
+code 0
+eq "table" "$INDEX_HEAD
+| [2026-12-01-alpha](docs/specs/2026-12-01-alpha/spec.md) | done | 2/2 |
+| [2026-12-02-beta](docs/specs/2026-12-02-beta/spec.md) | ready (runs after alpha \\| before gamma) | 0/3 |
+| [2026-12-03-gamma](docs/specs/2026-12-03-gamma/spec.md) | none | - |
+| [2026-12-04-delta](docs/specs/2026-12-04-delta/spec.md) | legacy | - |" "$OUT"
+
+t "index takes the title from > Spec:"
+mkdir -p docs/specs/a
+printf -- '---\nstatus: planning\n---\n# Spec Requirements Document\n\n> Spec: Station hulls and safe approach\n> Created: 2026-12-11\n' \
+  > docs/specs/a/spec.md
+run index docs/specs
+code 0
+has "| [Station hulls and safe approach](docs/specs/a/spec.md) | planning | - |"
+
+write_readme() {
+  printf '# Project\n\nIntro.\n\n<!-- spec-index:start -->\nold table\n<!-- spec-index:end -->\n\nOutro.\n' > "$1"
+}
+
+t "index --write replaces the block between the markers, links relative to the file"
+spec 2026-12-01-alpha "status: in-progress"
+tasks 2026-12-01-alpha x o
+write_readme docs/README.md
+write_readme README.md
+run index --write docs/README.md
+code 0
+eq "docs/README.md" "# Project||Intro.||<!-- spec-index:start -->|$(echo "$INDEX_HEAD" | tr '\n' '|')| [2026-12-01-alpha](specs/2026-12-01-alpha/spec.md) | in-progress | 1/2 ||<!-- spec-index:end -->||Outro." \
+  "$(tr '\n' '|' < docs/README.md | sed 's/|$//')"
+run index docs/specs --write README.md
+code 0
+file_has README.md "| [2026-12-01-alpha](docs/specs/2026-12-01-alpha/spec.md) | in-progress | 1/2 |"
+file_lacks README.md "old table"
+file_has README.md "Outro."
+
+t "index --check passes when current and fails after a change"
+spec a "status: ready"
+tasks a o
+write_readme README.md
+run index --check README.md
+code 1
+has "out of date"
+run index --write README.md
+code 0
+run index --check README.md
+code 0
+has "up to date"
+run set a in-progress
+run index --check README.md
+code 1
+has "index --write"
+
+t "index --write and --check keep CRLF and need the markers"
+spec a "status: ready"
+tasks a o
+write_readme README.md
+awk '{ printf "%s\r\n", $0 }' README.md > x && mv x README.md
+run index --write README.md
+code 0
+eq "every line CRLF" "$(wc -l < README.md | tr -d ' ')" "$(grep -c "$CR\$" README.md)"
+run index --check README.md
+code 0
+printf '# No markers\n' > NOMARK.md
+before="$(cat NOMARK.md)"
+run index --write NOMARK.md
+code 1
+has "<!-- spec-index:start -->"
+eq "unchanged" "$before" "$(cat NOMARK.md)"
+run index --check NOMARK.md
+code 1
+run index --write missing.md
+code 1
+
+# ---------------------------------------------------------------------------------------------
+# end to end: solar-system-operator's specs (headers and tick lines only)
+
+t "end to end: migrate --write, sync --all, then check is clean"
+cp -R "$ROOT/tests/ue-specs/fixtures/solar-system-operator/." docs/specs/
+run migrate
+code 0
+has "19 specs: 19 mapped, 0 unmapped, 0 already migrated. Dry run"
+run migrate --write
+code 0
+has "19 specs: 19 mapped, 0 unmapped, 0 already migrated. Changes written."
+eq "no legacy lines left" "" "$(grep -rl '^> Status:' docs/specs || true)"
+eq "distress status" "ready" "$(fm distress-calls status)"
+eq "distress approved" "2026-11-27" "$(fm distress-calls approved)"
+eq "distress note" "Phase 2, after the NPC traffic spec" "$(fm distress-calls status_note)"
+eq "repositioning status" "done" "$(fm repositioning-guidance status)"
+eq "repositioning completed" "2026-12-11" "$(fm repositioning-guidance completed)"
+eq "repositioning approved" "2026-12-11" "$(fm repositioning-guidance approved)"
+eq "repositioning note" "QA fixes 2026-12-11" "$(fm repositioning-guidance status_note)"
+eq "seamless approved" "2026-11-29" "$(fm seamless-map status_note)$(fm seamless-map approved)"
+eq "cargo note" "QA fixes 2026-12-12" "$(fm cargo-mass status_note)"
+eq "proof note" "the owner signed off the final build" "$(fm proof-of-concept status_note)"
+run sync --all
+code 0
+run check
+code 0
+has "checked 19 specs, 0 findings"
+run migrate --write
+code 0
+has "19 specs: 0 mapped, 0 unmapped, 19 already migrated."
+
+# ---------------------------------------------------------------------------------------------
 
 echo
 echo "$PASS passed, $FAILED failed"

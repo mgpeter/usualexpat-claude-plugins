@@ -12,14 +12,14 @@
   - [x] 1.7 Extend the survey with `status`, `drift`, `progress` (renamed from `state`) and `waiting_on`
   - [ ] 1.8 Verify all tests pass under bash 5 and macOS `/bin/bash` 3.2
 
-- [ ] 2. Migration and index tables
-  - [ ] 2.1 Write tests for `migrate`: the 15 cases in technical-spec section 6, dry run writes nothing, a second `--write` run reports everything as already migrated, exit 1 when anything is unmapped
-  - [ ] 2.2 Write tests for `index`: printed table, `--write` between markers, `--check` passing and failing, missing markers
-  - [ ] 2.3 Add a fixture copied from solar-system-operator's docs/specs (headers and tick lines only) and an end-to-end test: `migrate --write`, `sync --all`, then `check` reports nothing
-  - [ ] 2.4 Implement the legacy parser: head table, item split, date and approval items, notes, dependency hints
-  - [ ] 2.5 Implement `migrate`: merge the spec.md and tasks.md lines, report conflicts and drift, dry-run output, `--write`
-  - [ ] 2.6 Implement `index` with `--write` and `--check`
-  - [ ] 2.7 Verify all tests pass
+- [x] 2. Migration and index tables
+  - [x] 2.1 Write tests for `migrate`: the 15 cases in technical-spec section 6, dry run writes nothing, a second `--write` run reports everything as already migrated, exit 1 when anything is unmapped
+  - [x] 2.2 Write tests for `index`: printed table, `--write` between markers, `--check` passing and failing, missing markers
+  - [x] 2.3 Add a fixture copied from solar-system-operator's docs/specs (headers and tick lines only) and an end-to-end test: `migrate --write`, `sync --all`, then `check` reports nothing
+  - [x] 2.4 Implement the legacy parser: head table, item split, date and approval items, notes, dependency hints (assumed: A1, A2)
+  - [x] 2.5 Implement `migrate`: merge the spec.md and tasks.md lines, report conflicts and drift, dry-run output, `--write` (assumed: A2, A3)
+  - [x] 2.6 Implement `index` with `--write` and `--check` (assumed: A4)
+  - [x] 2.7 Verify all tests pass
 
 - [ ] 3. Wire every touchpoint to the script
   - [ ] 3.1 Write a test that fails if any ue-specs command, skill or agent still writes a `> Status:` line or names the old script path, and that every script path they name exists
