@@ -25,9 +25,55 @@ Execute a specific task along with its sub-tasks systematically following a TDD 
 
 <process_flow>
 
-<step number="1" name="task_understanding">
+<step number="1" name="spec_status_check">
 
-### Step 1: Task Understanding
+### Step 1: Spec Status Check
+
+<step_metadata>
+  <reads>the spec's status, through the status script</reads>
+  <purpose>work only on an approved spec, and record that work has started</purpose>
+</step_metadata>
+
+<status_script>
+  A spec's status lives in spec.md's YAML frontmatter and only this script writes it:
+
+  bash "${CLAUDE_PLUGIN_ROOT}/skills/spec-status/scripts/spec-status.sh" <subcommand> ...
+
+  Below, `spec-status.sh` means that full command and `<spec>` the spec folder
+  (docs/specs/YYYY-MM-DD-spec-name). Never edit `status` or write a `> Status:` line by hand;
+  the enum and the transitions are in the `ue-specs:spec-status` skill.
+</status_script>
+
+<decision_tree>
+  RUN: spec-status.sh get <spec>
+  IF planning:
+    STOP: "This spec is still in planning. Approve it first: create-spec writes tasks.md and
+           sets it to ready."
+  IF on-hold OR superseded:
+    STOP: say so, with its note (spec-status.sh get <spec> status_note)
+  IF ready:
+    RUN: spec-status.sh set <spec> in-progress
+  IF in-progress OR testing OR done:
+    RUN: spec-status.sh sync <spec>
+    IF done AND nothing is left unticked:
+      STOP: "Every task of this spec is done."
+  IF exit code 3 (no status in the frontmatter):
+    RUN: spec-status.sh check
+    IF it reports a legacy status line:
+      ASK: the user to migrate first, and offer to run spec-status.sh migrate --write
+</decision_tree>
+
+<instructions>
+  ACTION: Read the spec's status before touching any task
+  STOP: On planning, on-hold and superseded
+  MOVE: ready to in-progress through the script
+</instructions>
+
+</step>
+
+<step number="2" name="task_understanding">
+
+### Step 2: Task Understanding
 
 <step_metadata>
   <reads>given task and all sub-tasks</reads>
@@ -52,9 +98,9 @@ Execute a specific task along with its sub-tasks systematically following a TDD 
 
 </step>
 
-<step number="2" name="technical_spec_review">
+<step number="3" name="technical_spec_review">
 
-### Step 2: Technical Specification Review
+### Step 3: Technical Specification Review
 
 <step_metadata>
   <reads>relevant parts of technical-spec.md</reads>
@@ -80,9 +126,9 @@ Execute a specific task along with its sub-tasks systematically following a TDD 
 
 </step>
 
-<step number="3" name="best_practices_review">
+<step number="4" name="best_practices_review">
 
-### Step 3: Best Practices Review
+### Step 4: Best Practices Review
 
 <step_metadata>
   <reads>relevant parts of docs/standards/best-practices.md if the file exists</reads>
@@ -138,9 +184,9 @@ IF NOT using context-fetcher agent:
 
 </step>
 
-<step number="4" name="code_style_review">
+<step number="5" name="code_style_review">
 
-### Step 4: Code Style Review
+### Step 5: Code Style Review
 
 <step_metadata>
   <reads>relevant parts of docs/standards/code-style.md if the file exists</reads>
@@ -196,9 +242,9 @@ IF NOT using context-fetcher agent:
 
 </step>
 
-<step number="5" name="task_execution">
+<step number="6" name="task_execution">
 
-### Step 5: Task and Sub-task Execution
+### Step 6: Task and Sub-task Execution
 
 <step_metadata>
   <executes>parent task and all sub-tasks in order</executes>
@@ -261,9 +307,9 @@ IF NOT using context-fetcher agent:
 
 </step>
 
-<step number="6" name="task_test_verification">
+<step number="7" name="task_test_verification">
 
-### Step 6: Task-Specific Test Verification
+### Step 7: Task-Specific Test Verification
 
 <step_metadata>
   <verifies>only tests for this parent task</verifies>
@@ -318,9 +364,9 @@ IF NOT using test-runner agent:
 
 </step>
 
-<step number="7" name="task_status_updates">
+<step number="8" name="task_status_updates">
 
-### Step 7: Task Status Updates
+### Step 8: Task Status Updates
 
 <step_metadata>
   <updates>tasks.md file</updates>
@@ -347,6 +393,38 @@ IF NOT using test-runner agent:
   MARK: [x] for completed items immediately
   DOCUMENT: Blocking issues with ⚠️ emoji
   LIMIT: 3 attempts before marking as blocked
+  THEN RUN: spec-status.sh sync <spec> after each parent task is ticked, so the status follows
+            the ticks (in-progress, then testing once every parent is ticked)
+</instructions>
+
+</step>
+
+<step number="9" name="spec_completion">
+
+### Step 9: Spec Completion (Conditional)
+
+<step_metadata>
+  <condition>spec-status.sh get <spec> prints testing (every parent task is ticked)</condition>
+  <moves>testing to done, once tested, committed and confirmed</moves>
+</step_metadata>
+
+<instructions>
+  IF the status is not testing:
+    SKIP this step
+  RUN: The full test suite (through @agent:ue-specs:test-runner when has_test_runner)
+  IF any test fails:
+    FIX: the failures, or
+    RUN: spec-status.sh set <spec> in-progress --note "<what failed>"
+    STOP: and report the failures
+  OFFER: To commit the work, following the repo's commit conventions
+  WAIT: For the user to confirm the commit and that the spec is finished
+  AFTER the commit exists and the user confirms:
+    RUN: spec-status.sh set <spec> done
+  IF the user declines:
+    LEAVE: the status at testing; with their words, run
+           spec-status.sh set <spec> testing --note "<what remains>"
+  NEVER: set done before the work is committed; the script refuses while the spec folder has
+         uncommitted changes
 </instructions>
 
 </step>
