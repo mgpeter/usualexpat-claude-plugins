@@ -2,7 +2,7 @@
 
 ## Tasks
 
-- [ ] 1. Script core: frontmatter, enum, `get`, `set`, `sync`, `check` and survey columns
+- [x] 1. Script core: frontmatter, enum, `get`, `set`, `sync`, `check` and survey columns
   - [x] 1.1 Write tests in `tests/ue-specs/spec-status.test.sh` (assert helper, `mktemp -d` fixtures) for `set`: the seven values, case and separator variants, aliases, invalid values with exit 2 and the message, legal and illegal transitions, each guard, `--force` needing a note, date stamping, note clearing and `--keep-note`, `resume`, `--by`, unknown keys kept, CRLF kept, frontmatter created above the first heading
   - [x] 1.2 Write tests for `get`, `sync` (each rule, never writes `done`, leaves `planning`, `on-hold` and `superseded` alone), `check` (each finding, exit codes) and the survey's new columns
   - [x] 1.3 Move the script to `plugins/ue-specs/skills/spec-status/scripts/spec-status.sh` and add subcommand dispatch, keeping the bare `spec-status.sh [dir]` form as `survey`
@@ -10,7 +10,7 @@
   - [x] 1.5 Implement value normalisation, `get` and `set` with the transition table, guards, date stamping, note rules, `resume`, `--by` and `--force`
   - [x] 1.6 Implement `sync` and `check`
   - [x] 1.7 Extend the survey with `status`, `drift`, `progress` (renamed from `state`) and `waiting_on`
-  - [ ] 1.8 Verify all tests pass under bash 5 and macOS `/bin/bash` 3.2
+  - [x] 1.8 Verify all tests pass under bash 5 and macOS `/bin/bash` 3.2
 
 - [x] 2. Migration and index tables
   - [x] 2.1 Write tests for `migrate`: the 15 cases in technical-spec section 6, dry run writes nothing, a second `--write` run reports everything as already migrated, exit 1 when anything is unmapped
