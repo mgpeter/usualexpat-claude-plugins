@@ -2,14 +2,14 @@
 
 ## Tasks
 
-- [ ] 1. Plugin skeleton and the pure plan model
-  - [ ] 1.1 Scaffold `plugins/ue-workflows` (plugin.json 0.1.0 with `types`, hooks.json, an empty `register.tsx`, `types/index.d.ts` with the section 10 contract) and confirm `claude plugin validate --strict` and `claude plugin test` run on it
-  - [ ] 1.2 Write tests for `model.ts`: the meta literal parser (quote styles, comments, trailing commas, parse failure), label-to-step matching with phase prefixes, parallel voters and unplanned steps, step kinds
-  - [ ] 1.3 Write tests for progress from each source (plan, specs, phases) with source labels, the ETA blend, range and rounding, overrun levels, and headline extraction from step summaries
-  - [ ] 1.4 Implement the meta literal parser
-  - [ ] 1.5 Implement the plan builder and step matching
-  - [ ] 1.6 Implement progress, ETA and overrun levels
-  - [ ] 1.7 Verify all tests pass
+- [x] 1. Plugin skeleton and the pure plan model
+  - [x] 1.1 Scaffold `plugins/ue-workflows` (plugin.json 0.1.0 with `types`, hooks.json, an empty `register.tsx`, `types/index.d.ts` with the section 10 contract) and confirm `claude plugin validate --strict` and `claude plugin test` run on it
+  - [x] 1.2 Write tests for `model.ts`: the meta literal parser (quote styles, comments, trailing commas, parse failure), label-to-step matching with phase prefixes, parallel voters and unplanned steps, step kinds
+  - [x] 1.3 Write tests for progress from each source (plan, specs, phases) with source labels, the ETA blend, range and rounding, overrun levels, and headline extraction from step summaries
+  - [x] 1.4 Implement the meta literal parser
+  - [x] 1.5 Implement the plan builder and step matching
+  - [x] 1.6 Implement progress, ETA and overrun levels
+  - [x] 1.7 Verify all tests pass
 
 - [ ] 2. Run tracking from events and files
   - [ ] 2.1 Copy the killed Orbital Operator run (journal, run record, agent meta files, script, args) into `tests/fixtures/` and write a replay test that feeds it tick by tick with a fake clock and checks the run state at chosen moments
