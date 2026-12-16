@@ -9,6 +9,8 @@
     { "name": "ue-agents", "source": "./plugins/ue-agents", "category": "agents",
       "description": "General-purpose subagents: architect, code reviewer, debugger, researcher and more." },
     { "name": "ue-herdr", "source": "./plugins/ue-herdr", "category": "terminal",
-      "description": "Launch and coordinate Claude agents in herdr panes. Claude Code only." }
+      "description": "Launch and coordinate Claude agents in herdr panes. Claude Code only." },
+    { "name": "ue-workflows", "source": "./plugins/ue-workflows", "category": "workflow",
+      "description": "A live, plan-aware view of dynamic workflows: a side pane and a bar above the prompt. Claude Code only." }
   ]
 }

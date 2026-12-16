@@ -1,7 +1,8 @@
 ---
-status: ready
+status: in-progress
 status_updated: 2026-12-16
 approved: 2026-12-16
+started: 2026-12-16
 ---
 # Spec Requirements Document
 
