@@ -36,7 +36,7 @@ As the owner running a 5-minute review workflow, I want it to show only in the b
 2. **Plan model** - Build each run's plan from the script's `meta.phases` and an optional `meta.plan`, fall back to ue-specs ticks or phase counts, and give an honest progress figure labelled with its source.
 3. **Workflow pane** - A plan-tree pane (`/workflow-info` toggles it) with folding phases, step rows, summary-first expansion, ETA range, health chips, last commit, the latest log lines and a pinned failure banner, in a calm monochrome style that respects reduced motion.
 4. **Prompt bar and attention** - A one-line bar above the prompt that steps aside when a savvy-progress bar is showing, auto-opening the pane after 5 minutes, and toasts with sound for finish, failure and red health.
-5. **Plugin packaging** - Ship `plugins/ue-workflows` in this marketplace with its README, a `meta.plan` convention documented for script authors, ue-specs batch scripts emitting `meta.plan`, tests and CI.
+5. **Plugin packaging** - Ship `plugins/ue-workflows` in this marketplace with its README, a `meta.plan` convention documented for script authors, ue-specs batch runs emitting `meta.plan`, committing per parent task and syncing spec status after every tick (with a guide for hand-written batch workflows), tests and CI.
 
 ## Out of Scope
 
