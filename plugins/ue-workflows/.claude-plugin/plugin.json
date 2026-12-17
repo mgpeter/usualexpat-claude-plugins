@@ -1,6 +1,6 @@
 {
   "name": "ue-workflows",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A live, plan-aware view of the dynamic workflows running in this session: a side pane and a one-line bar above the prompt.",
   "author": { "name": "Piotr Wieszyński", "url": "https://github.com/mgpeter" },
   "homepage": "https://github.com/mgpeter/usualexpat-claude-plugins/tree/main/plugins/ue-workflows",

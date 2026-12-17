@@ -216,8 +216,7 @@ function mapStep(phases: readonly Phase[], agentId: string, fn: (s: Step) => Ste
   return phases.map(p => ({ ...p, steps: p.steps.map(s => (s.agentIds.includes(agentId) ? fn(s) : s)) }))
 }
 
-function placeAgent(run: Run, agentId: string, label: string, phase: string | undefined, now: number): Run {
-  const at = stepOf(run.phases, agentId)?.startedAt ?? now
+function placeAgent(run: Run, agentId: string, label: string, phase: string | undefined, at: number): Run {
   let phases = agentStarted(run.phases, phase === undefined ? { agentId, label, at } : { agentId, label, phase, at })
   if (run.transcriptDir) {
     const transcript = `${run.transcriptDir}/agent-${agentId}.jsonl`
@@ -226,9 +225,32 @@ function placeAgent(run: Run, agentId: string, label: string, phase: string | un
   return { ...run, status: run.status === 'starting' ? 'running' : run.status, phases }
 }
 
-/** `agent.spawn` for one of the run's agents: the step starts now. */
+/** A spawned agent waits this long for the journal to name its phase. */
+export const PLACE_AFTER_MS = 30_000
+
+/**
+ * `agent.spawn` for one of the run's agents. The spawn names no phase, so the agent
+ * waits for its journal line (5 s at most) and keeps its spawn time for its step.
+ */
 export function applySpawn(run: Run, agentId: string, label: string, now: number): Run {
-  return placeAgent(run, agentId, label, undefined, now)
+  const status = run.status === 'starting' ? 'running' : run.status
+  const spawnedAt = { ...run.track.spawnedAt, [agentId]: run.track.spawnedAt?.[agentId] ?? now }
+  if (stepOf(run.phases, agentId)) return { ...run, status, track: { ...run.track, spawnedAt } }
+  const pending = { ...run.track.pending, [agentId]: { label, at: now } }
+  return { ...run, status, track: { ...run.track, pending, spawnedAt } }
+}
+
+/** Places spawned agents the journal has not named within PLACE_AFTER_MS. */
+function placeOverdue(run: Run, now: number): Run {
+  const pending = run.track.pending
+  if (!pending || Object.keys(pending).length === 0) return run
+  let next = run
+  const left: Record<string, { label: string; at: number }> = {}
+  for (const [id, p] of Object.entries(pending)) {
+    if (now - p.at >= PLACE_AFTER_MS) next = placeAgent(next, id, p.label, undefined, p.at)
+    else left[id] = p
+  }
+  return { ...next, track: { ...next.track, pending: left } }
 }
 
 /** `turn.complete` for one of the run's agents. */
@@ -280,8 +302,11 @@ function applyLine(run: Run, line: JournalLine, now: number): Run {
   if (line.type === 'started' && line.agentId) {
     const keys = { ...run.track.keys }
     if (line.key) keys[line.key] = [...new Set([...(keys[line.key] ?? []), line.agentId])]
-    const next = placeAgent({ ...run, track: { ...run.track, keys } }, line.agentId, line.label ?? line.agentId, line.phase, now)
-    return next
+    const id = line.agentId
+    const at = run.track.pending?.[id]?.at ?? run.track.spawnedAt?.[id] ?? now
+    const pending = { ...run.track.pending }
+    delete pending[id]
+    return placeAgent({ ...run, track: { ...run.track, keys, pending } }, id, line.label ?? id, line.phase, at)
   }
   if (line.type === 'result' && line.agentId) {
     const ids = (line.key && run.track.keys[line.key]) || [line.agentId]
@@ -453,7 +478,8 @@ export function blendedMeans(phases: readonly Phase[], prior?: KindMeans): KindM
 }
 
 /** Recomputes the figure, ETA and chips from the run's own state. */
-export function refresh(run: Run, now: number): Run {
+export function refresh(input: Run, now: number): Run {
+  const run = placeOverdue(input, now)
   const hasPlan = run.track.hasPlan
   const p = progress(run.phases, {
     hasPlan,
@@ -534,13 +560,20 @@ export function priorFrom(stored: unknown): KindMeans | undefined {
 /** The store's list after this run: its per-kind means appended, the last few kept. */
 export function priorsAfter(stored: unknown, run: Run): KindMeans[] {
   const list = Array.isArray(stored) ? (stored as KindMeans[]) : []
+  // A stopped or failed run's step times say little about the next run.
+  if (run.status !== 'completed') return list.slice(-PRIOR_RUNS)
   const means = kindMeans(run.phases)
   if (Object.keys(means).length === 0) return list.slice(-PRIOR_RUNS)
   return [...list, means].slice(-PRIOR_RUNS)
 }
 
 export function priorKey(name: string): string {
-  return `eta:${name}`
+  return `eta2:${name}`
+}
+
+/** History saved before 0.1.1 counted misfired steps; it is cleared once. */
+export function isLegacyPriorKey(key: string): boolean {
+  return key.startsWith('eta:')
 }
 
 // --- attention ----------------------------------------------------------------------------------
