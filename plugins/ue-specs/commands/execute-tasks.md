@@ -393,8 +393,9 @@ IF NOT using test-runner agent:
   MARK: [x] for completed items immediately
   DOCUMENT: Blocking issues with ⚠️ emoji
   LIMIT: 3 attempts before marking as blocked
-  THEN RUN: spec-status.sh sync <spec> after each parent task is ticked, so the status follows
-            the ticks (in-progress, then testing once every parent is ticked)
+  THEN RUN: spec-status.sh sync <spec> after every tick (sub-task or parent), so the status
+            follows the ticks (in-progress, then testing once every parent is ticked) and
+            anything watching the spec sees progress as it happens; sync never writes done
 </instructions>
 
 </step>

@@ -29,11 +29,11 @@
   - [x] 3.6 Load the mod in a live session (`claude --plugin-dir plugins/ue-workflows`), run a small sample workflow with `meta.plan` and a probe, and capture what the bar and pane show
   - [x] 3.7 Verify all tests pass
 
-- [ ] 4. Packaging, ue-specs integration and CI
-  - [ ] 4.1 Write tests that the batch skill, the batch runner and execute-tasks sync after every tick and commit per parent task, that the batch workflow guide exists and names `meta.plan`, `args.specs[].dir`, per-task commits and the gate, and that marketplace.json lists ue-workflows
-  - [ ] 4.2 Add ue-workflows to `.claude-plugin/marketplace.json` and the root README
-  - [ ] 4.3 Write the ue-workflows README: what it shows, `/workflow-info`, the `meta.plan` and `meta.probes` conventions with the Orbital Operator batch as the worked example, and what it never does
-  - [ ] 4.4 Update ue-specs: batch workflows emit `meta.plan`, matching `meta.phases` and `args.specs[].dir`; the batch runner and `commands/execute-tasks.md` sync after every tick; per-parent-task commits stated in the runner and the batch skill
-  - [ ] 4.5 Write `skills/batch/references/batch-workflow.md` (technical-spec section 11) with a skeleton script, link it from the batch skill, and bump ue-specs to 2.1.0
-  - [ ] 4.6 Add `claude plugin validate --strict` and `claude plugin test plugins/ue-workflows` to CI
-  - [ ] 4.7 Verify all tests pass, and `scripts/check.sh main` and `claude plugin validate --strict` pass
+- [x] 4. Packaging, ue-specs integration and CI
+  - [x] 4.1 Write tests that the batch skill, the batch runner and execute-tasks sync after every tick and commit per parent task, that the batch workflow guide exists and names `meta.plan`, `args.specs[].dir`, per-task commits and the gate, and that marketplace.json lists ue-workflows
+  - [x] 4.2 Add ue-workflows to `.claude-plugin/marketplace.json` and the root README
+  - [x] 4.3 Write the ue-workflows README: what it shows, `/workflow-info`, the `meta.plan` and `meta.probes` conventions with the Orbital Operator batch as the worked example, and what it never does
+  - [x] 4.4 Update ue-specs: batch workflows emit `meta.plan`, matching `meta.phases` and `args.specs[].dir`; the batch runner and `commands/execute-tasks.md` sync after every tick; per-parent-task commits stated in the runner and the batch skill
+  - [x] 4.5 Write `skills/batch/references/batch-workflow.md` (technical-spec section 11) with a skeleton script, link it from the batch skill, and bump ue-specs to 2.1.0
+  - [x] 4.6 Add `claude plugin validate --strict` and `claude plugin test plugins/ue-workflows` to CI
+  - [x] 4.7 Verify all tests pass, and `scripts/check.sh main` and `claude plugin validate --strict` pass

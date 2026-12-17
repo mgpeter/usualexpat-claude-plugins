@@ -90,9 +90,11 @@ Skip tasks already ticked, parked (`⏸`) or depending on a parked task. Tasks a
 Status: before the first task, run `spec-status.sh get <spec>`. `ready` → run
 `spec-status.sh set <spec> in-progress`. `in-progress`, `testing` or `done` with unticked
 follow-ups → run `spec-status.sh sync <spec>`. `planning`, `on-hold`, `superseded` or no status
-→ do not implement: return at once with result `blocked` and the reason. After ticking each
-parent task (before its commit), run `spec-status.sh sync <spec>`; once every parent is ticked
-it moves the spec to `testing`, and that is where you leave it.
+→ do not implement: return at once with result `blocked` and the reason. While implementing,
+run `spec-status.sh sync <spec>` after every tick (sub-task or parent), so the status and
+anything watching the spec move during the run, and always before a parent task's commit.
+`sync` never writes `done`; once every parent is ticked it moves the spec to `testing`, and
+that is where you leave it.
 
 ### Testing
 
@@ -132,8 +134,9 @@ Hard rules:
 
 ### Git
 
-Follow the brief's `git` option exactly. `commit-per-task` and `worktree-per-spec`: commit after each parent task with
-`<spec-name>: <task N title>`. `commit-per-spec`: one commit at the end. `none`: leave changes
+Follow the brief's `git` option exactly. `commit-per-task` and `worktree-per-spec`: commit after each parent task, as soon as
+its tests pass, with `<spec-name>: <task N title>`, so an aborted batch loses at most the task in
+flight. `commit-per-spec`: one commit at the end. `none`: leave changes
 uncommitted. In draft mode, any option but `none` means one commit: `<spec-name>: draft spec`. In a worktree, commit there. Never push, merge, rebase, or switch the branch the
 brief put you on.
 

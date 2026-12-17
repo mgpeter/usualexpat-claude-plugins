@@ -24,6 +24,8 @@ Paths below: `BASE` is this skill's base directory (shown when the skill loads).
 - Create-spec rules: `$BASE/../../commands/create-spec.md`.
 - Runner agent definition: `$BASE/../../agents/batch-runner.md`.
 - Batch files: `docs/batches/YYYY-MM-DD-<slug>.md` in the project (create the folder if needed).
+- Batch workflow guide: `$BASE/references/batch-workflow.md`, for running a batch as a Workflow
+  script instead of dispatching runners from this skill.
 
 ## 1. Look for an unfinished batch
 
@@ -121,6 +123,16 @@ Ask a second call only for what applies:
 Option keys used in the batch file and briefs: `tests=auto|full|unit`,
 `high-risk=assume|park|stop`, `git=commit-per-task|worktree-per-spec|commit-per-spec|none`,
 `drafts=execute|stop`, `review=end|per-spec`, `run=sequential|parallel`.
+
+Commit and status cadence, whatever runs the specs: with `commit-per-task` (and
+`worktree-per-spec`) there is one commit per parent task, made as soon as its tests pass, and
+the spec's status is synced after every tick (sub-task or parent). An aborted batch then loses at
+most the task in flight, and the specs, the git history and any live view move during the run.
+
+When a batch runs as a Workflow script (the human asks for one, or the queue is long enough
+that a script suits it better), write it as `references/batch-workflow.md` describes: declare
+`meta.phases` and a `meta.plan` with one entry per spec, pass the spec folders in
+`args.specs[].dir`, keep the commit per parent task, and end each spec with a gate agent.
 
 ## 6. Prepare
 
