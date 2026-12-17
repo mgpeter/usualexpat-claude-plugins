@@ -6,6 +6,7 @@ import type { EngineInterface, Register, Timer } from 'claude-code'
 import type { Run } from '../types'
 import * as R from './run'
 import * as S from './sources'
+import { barView, paneView, type PaneActions } from './view'
 
 export const PANE = 'ue-workflows'
 const PANE_TITLE = 'Workflows'
@@ -216,6 +217,38 @@ async function settle($: $, now: number): Promise<void> {
   }
 }
 
+/** Pane presses: each writes $.state from the handler, never while drawing. */
+function paneActions($: $, surface: string): PaneActions {
+  const byId = (runId: string, fn: (r: Run) => Run) => void mutate($, r => r.runId === runId, fn)
+  return {
+    togglePhase: (runId, title) =>
+      byId(runId, r => ({ ...r, phases: r.phases.map(p => (p.title === title ? { ...p, isOpen: !p.isOpen } : p)) })),
+    toggleStep: (runId, key) =>
+      byId(runId, r => ({ ...r, track: { ...r.track, openStep: r.track.openStep === key ? undefined : key, isMoreShown: false } })),
+    toggleMore: runId => byId(runId, r => ({ ...r, track: { ...r.track, isMoreShown: !r.track.isMoreShown } })),
+    toggleLog: runId => byId(runId, r => ({ ...r, track: { ...r.track, isLogOpen: !r.track.isLogOpen } })),
+    dismiss: runId => byId(runId, r => ({ ...r, isBannerDismissed: true })),
+    remove: runId => void update($, runsAtom, list => list.filter(r => r.runId !== runId)),
+    copy: text => void $.ui.copy({ text, surface: surface as 'terminal' }).catch(() => undefined),
+  }
+}
+
+async function togglePane($: $): Promise<void> {
+  const panes = await $.ui.panes()
+  if (panes.some(p => p.id === PANE)) await $.ui.close({ id: PANE })
+  else await $.ui.open({ id: PANE, title: PANE_TITLE })
+}
+
+/** True while savvy-progress's flow is showing its own bar; unreadable reads as false. */
+async function isSavvyFlowActive($: $): Promise<boolean> {
+  try {
+    const { value } = await $.state.get({ plugin: 'savvy-progress', key: 'flow' } as const)
+    return !!value && value.isFinished !== true
+  } catch {
+    return false
+  }
+}
+
 async function tick($: $): Promise<void> {
   if (isBusy) return
   isBusy = true
@@ -335,13 +368,27 @@ export const register: Register = on => {
   })
 
   on('command.run', { command: 'workflow-info' }, async $ => {
-    const panes = await $.ui.panes()
-    if (panes.some(p => p.id === PANE)) {
-      await $.ui.close({ id: PANE })
-      return { text: 'Workflow pane closed.' }
+    const wasOpen = (await $.ui.panes()).some(p => p.id === PANE)
+    await togglePane($)
+    return { text: wasOpen ? 'Workflow pane closed.' : 'Workflow pane opened.' }
+  })
+
+  on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
+    const els = $.ui.resolve(e)
+    const data = {
+      runs: await read($, runsAtom),
+      now: await read($, nowAtom),
+      isMotionReduced: await read($, motionAtom),
+      columns: e.props.bodyColumns,
     }
-    await $.ui.open({ id: PANE, title: PANE_TITLE })
-    return { text: 'Workflow pane opened.' }
+    return paneView(els, data, paneActions($, e.surface))
+  })
+
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    if (e.props.hasSurvey) return next(e)
+    const pick = R.barRun(await read($, runsAtom), await read($, nowAtom))
+    if (!pick || (await isSavvyFlowActive($))) return next(e)
+    return barView($.ui.resolve(e), pick.run, pick.more, () => void togglePane($))
   })
 
   on('ui.close', async ($, e, next) => {

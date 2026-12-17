@@ -111,6 +111,13 @@ export type Track = {
 
 declare module 'claude-code' {
   interface PluginState {
+    /**
+     * Read only, when savvy-progress is installed: its bar steps in while a flow runs.
+     * Only the field this mod reads is declared; no dependency is taken (A6).
+     */
+    'savvy-progress': {
+      flow: { isFinished: boolean } | null
+    }
     'ue-workflows': {
       runs: Shaped<Run[]>
       now: number

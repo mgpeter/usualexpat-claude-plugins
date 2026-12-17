@@ -44,3 +44,21 @@
 - **Why:** The fixture's first QA attempt has no result; counting it would leave the step running for ever.
 - **Touches:** plugins/ue-workflows/hooks/run.ts, tests/replay.test.ts
 - **If wrong:** Treat a same-key start as a voter (small).
+
+## A6 · open · low
+- **Batch:** 2026-12-17-workflow-view
+- **Task:** 3.4
+- **Question:** How does the bar read savvy-progress's `flow` "as an optional dependency", when a `dependencies` entry in plugin.json would make savvy-progress required?
+- **Assumed:** The ue-workflows contract declares only the field it reads, `'savvy-progress': { flow: { isFinished: boolean } | null }`, and takes no dependency. The bar hides while `flow` is set and not finished; when the read fails or savvy-progress is absent, the bar shows.
+- **Why:** The manifest has no optional-dependency form; `claude plugin validate --strict` accepts the declaration.
+- **Touches:** plugins/ue-workflows/types/index.d.ts, hooks/register.tsx
+- **If wrong:** List savvy-progress under `dependencies` and drop the local declaration (small, but it makes savvy-progress a required install).
+
+## A7 · open · low
+- **Batch:** 2026-12-17-workflow-view
+- **Task:** 3.2
+- **Question:** The section 7 mockup shows a step row as plan name plus the agent's own words (`build 3  traffic ctl`); the Step contract carries only one label.
+- **Assumed:** A planned step shows its plan name, an unplanned step the agent's label after the phase prefix. The agent's full words are in the expanded detail's summary.
+- **Why:** Keeps the contract as section 10 has it; the row stays short at 44 columns.
+- **Touches:** plugins/ue-workflows/hooks/view.tsx
+- **If wrong:** Add the agent's label to Step and draw it dim after the name (small).
