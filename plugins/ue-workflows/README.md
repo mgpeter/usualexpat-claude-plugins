@@ -90,7 +90,7 @@ for (const spec of args.specs) {
   amber, three in a row red.
 
 The worked example is the Orbital Operator batch (`oo-phase2-batch`) whose killed run is the
-test fixture in `tests/fixtures/orbital-operator/`. ue-specs batch workflows follow
+test fixture in `tests/fixtures/orbital-operator.ts`. ue-specs batch workflows follow
 `plugins/ue-specs/skills/batch/references/batch-workflow.md`, which emits these keys.
 
 ## What it never does
@@ -112,5 +112,5 @@ claude --plugin-dir plugins/ue-workflows      # a session with the mod loaded an
 ```
 
 Pure logic is in `hooks/model.ts` and `hooks/run.ts`, the readers in `hooks/sources.ts`,
-drawing in `hooks/view.tsx` and the wiring in `hooks/register.tsx`. After changing a fixture
-file, run `python3 -I plugins/ue-workflows/tests/fixtures/embed.py`.
+drawing in `hooks/view.tsx` and the wiring in `hooks/register.tsx`. The replay fixture is
+`tests/fixtures/orbital-operator.ts`: edit its strings directly.
