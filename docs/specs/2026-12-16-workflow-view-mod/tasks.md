@@ -40,7 +40,7 @@
 
 ## Follow-ups from batch review
 
-- [ ] 5. Rework A1: keep only the generated fixture module
-  - [ ] 5.1 Make the replay and source tests read only `tests/fixtures/orbital-operator.ts`
-  - [ ] 5.2 Remove `tests/fixtures/orbital-operator/` and `tests/fixtures/embed.py`
-  - [ ] 5.3 Verify all tests pass
+- [x] 5. Rework A1: keep only the generated fixture module
+  - [x] 5.1 Make the replay and source tests read only `tests/fixtures/orbital-operator.ts`
+  - [x] 5.2 Remove `tests/fixtures/orbital-operator/` and `tests/fixtures/embed.py`
+  - [x] 5.3 Verify all tests pass

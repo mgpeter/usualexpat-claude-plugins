@@ -1,4 +1,4 @@
-// Replays the killed Orbital Operator batch (tests/fixtures/orbital-operator/) tick by
+// Replays the killed Orbital Operator batch (tests/fixtures/orbital-operator.ts) tick by
 // tick through the readers and the run model, with a fake clock and a fake file system.
 import { expect, test } from 'claude-code/testing'
 import { headline } from '../hooks/model'
