@@ -135,9 +135,10 @@ Hard rules:
 ### Git
 
 Follow the brief's `git` option exactly. `commit-per-task` and `worktree-per-spec`: commit after each parent task, as soon as
-its tests pass, with `<spec-name>: <task N title>`, so an aborted batch loses at most the task in
-flight. `commit-per-spec`: one commit at the end. `none`: leave changes
-uncommitted. In draft mode, any option but `none` means one commit: `<spec-name>: draft spec`. In a worktree, commit there. Never push, merge, rebase, or switch the branch the
+its tests pass, so an aborted batch loses at most the task in flight. Write the subject in the
+repo's own commit style (read `git log` and the repo's CLAUDE.md first): usually an imperative
+subject naming what changed, such as `Add invoice PDF export`. Never prefix it with the spec name. `commit-per-spec`: one commit at the end. `none`: leave changes
+uncommitted. In draft mode, any option but `none` means one commit, such as `Add spec for <feature>`. In a worktree, commit there. Never push, merge, rebase, or switch the branch the
 brief put you on.
 
 ## Your report
