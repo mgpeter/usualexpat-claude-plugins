@@ -20,14 +20,14 @@
   - [x] 2.6 Write the ETA priors to `$.store` at a run's end and read them at its start
   - [x] 2.7 Verify all tests pass
 
-- [ ] 3. Pane, bar and attention
-  - [ ] 3.1 Write render tests: empty state, a live run, a failed run with its banner, several runs, narrow width, reduced motion (no pulse), savvy-progress flow active (bar hidden), unreadable file note
-  - [ ] 3.2 Implement the pane: header, progress line and chips, folding plan tree, step rows, summary-first expansion with copy-path button, footer with last commit and log lines
-  - [ ] 3.3 Implement the pinned failure banner and its dismissal
-  - [ ] 3.4 Implement the bar above the prompt with its colours, `+N` and the savvy-progress check
-  - [ ] 3.5 Implement `/workflow-info`, auto-open after 5 minutes when wide enough, and toasts with the bundled sound under the rate limits
-  - [ ] 3.6 Load the mod in a live session (`claude --plugin-dir plugins/ue-workflows`), run a small sample workflow with `meta.plan` and a probe, and capture what the bar and pane show
-  - [ ] 3.7 Verify all tests pass
+- [x] 3. Pane, bar and attention
+  - [x] 3.1 Write render tests: empty state, a live run, a failed run with its banner, several runs, narrow width, reduced motion (no pulse), savvy-progress flow active (bar hidden), unreadable file note
+  - [x] 3.2 Implement the pane: header, progress line and chips, folding plan tree, step rows, summary-first expansion with copy-path button, footer with last commit and log lines (assumed: A3, A7)
+  - [x] 3.3 Implement the pinned failure banner and its dismissal
+  - [x] 3.4 Implement the bar above the prompt with its colours, `+N` and the savvy-progress check (assumed: A6)
+  - [x] 3.5 Implement `/workflow-info`, auto-open after 5 minutes when wide enough, and toasts with the bundled sound under the rate limits
+  - [x] 3.6 Load the mod in a live session (`claude --plugin-dir plugins/ue-workflows`), run a small sample workflow with `meta.plan` and a probe, and capture what the bar and pane show
+  - [x] 3.7 Verify all tests pass
 
 - [ ] 4. Packaging, ue-specs integration and CI
   - [ ] 4.1 Write tests that the batch skill, the batch runner and execute-tasks sync after every tick and commit per parent task, that the batch workflow guide exists and names `meta.plan`, `args.specs[].dir`, per-task commits and the gate, and that marketplace.json lists ue-workflows
