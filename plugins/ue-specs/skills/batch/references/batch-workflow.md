@@ -18,7 +18,8 @@ a live view (the `ue-workflows` plugin) show a plan, a figure and an ETA.
    ones), implementing test-first and ticking `tasks.md` as it goes. It runs
    `spec-status.sh sync <spec>` after every tick (sub-task or parent).
 4. **Commit per parent task.** As soon as a parent task's tests pass, commit it on the batch
-   branch, one commit per parent task: `<spec-name>: <task N title>`, in the repo's commit style. Never "skip git" to save
+   branch, one commit per parent task, its subject in the repo's own commit style (an imperative
+   subject naming what changed, never a spec-name prefix). Never "skip git" to save
    time: the commits are what an aborted run keeps.
 5. **One gate agent per spec.** Last in each spec: run the full suite, commit what is left, set
    the status with `spec-status.sh set <spec> done` (it refuses while the spec folder has
@@ -83,7 +84,7 @@ for (const spec of args.specs) {
     const r = await agent(
       `${pre} Run /ue-specs:execute-tasks for parent task ${n} only, test-first. ` +
         `Tick each sub-task as its tests pass and run "${STATUS} sync ${spec.dir}" after every tick. ` +
-        `When the parent task's tests pass, commit it as "<spec-name>: <task ${n} title>". Never skip the commit.`,
+        `When the parent task's tests pass, commit it in the repo's commit style, naming what changed. Never skip the commit.`,
       { label: `${spec.short}: build ${n}`, phase: spec.phase, schema: BUILD },
     )
     log(`${spec.short} build ${n}: ${r ? r.commits.join(', ') || 'no commit' : 'no result'}`)
