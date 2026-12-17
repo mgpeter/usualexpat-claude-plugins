@@ -1,0 +1,1 @@
+{"agentType":"workflow-subagent","isBuiltIn":true,"description":"Earth board: add many small stackable jobs to the Earth station board","workflowPhase":"Earth station board depth","spawnDepth":1,"requestShape":"foreground","requestNonInteractive":false,"model":"claude-opus-5-5","modelNotNamed":true,"pickedEffortModel":"claude-opus-5-5","inWorkflowRun":true}

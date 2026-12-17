@@ -15,7 +15,11 @@ export type Step = {
   model?: string
   tokens?: number
   transcript?: string
+  /** Lists in the step's result named like tests, commits, files or findings. */
+  lists?: StepList[]
 }
+
+export type StepList = { name: string; items: string[] }
 
 export type Phase = {
   title: string
@@ -57,13 +61,61 @@ export type Run = {
   wasAutoOpened: boolean
   readOffset: number
   note?: string
+  /** What the mod keeps to follow the run between ticks; never drawn as is. */
+  track: Track
+}
+
+export type Probe = {
+  name: string
+  argv: string[]
+  everyMin: number
+  /** Failures in a row; 0 after a pass. */
+  fails: number
+  lastAt?: number
+}
+
+export type Track = {
+  /** The Workflow tool call that started the run; its agents carry it too. */
+  toolUseId: string
+  scriptPath?: string
+  hasPlan: boolean
+  specDirs: string[]
+  specTicks?: { done: number; total: number }
+  probes: Probe[]
+  /** An incomplete last journal line, kept for the next read. */
+  partial: string
+  /** Journal call key to the agents started for it (a retry shares the key). */
+  keys: Record<string, string[]>
+  /** Per running agent: its transcript's last size and when that last changed. */
+  sizes: Record<string, { size: number; changedAt: number }>
+  power?: Chip
+  /** Per-kind mean step durations from earlier runs of the same workflow. */
+  prior?: Record<string, { mean: number; n: number }>
+  lastToastAt?: number
+  /** Chip kind to when it last turned red, so a flapping chip toasts once. */
+  redAt: Record<string, number>
+  /** A chip kind to whether it is red now. */
+  isRed: Record<string, boolean>
+  lastGoodReadAt?: number
+  /** The run record's mtime at its last read, so it is parsed only when it changes. */
+  recordMtime?: number
+  /** Set once the run's end has been handled (priors written, toast raised). */
+  isSettled: boolean
+  /** The step whose detail is expanded in the pane, by key. */
+  openStep?: string
+  isMoreShown?: boolean
+  isLogOpen?: boolean
+  /** The person closed the pane while this run was live: never open it again for it. */
+  wasPaneClosed?: boolean
 }
 
 declare module 'claude-code' {
   interface PluginState {
     'ue-workflows': {
-      runs: Run[]
+      runs: Shaped<Run[]>
       now: number
+      /** The person asked for less motion: the running step does not pulse. */
+      isMotionReduced: boolean
     }
   }
 }
