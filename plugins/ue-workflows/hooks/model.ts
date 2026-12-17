@@ -259,7 +259,17 @@ export function agentStarted(input: readonly Phase[], ev: AgentStart): Phase[] {
       phases.push(phase)
     }
   } else {
-    phase = [...phases].reverse().find(p => p.steps.some(s => s.startedAt !== undefined)) ?? phases[0]
+    // No phase named: the first unfinished planned step of that name in any phase.
+    // A finished step is never reopened by a guess.
+    const words = stripPrefix(ev.label)
+    for (const p of phases) {
+      const open = p.steps.filter(s => s.planned && (s.state === 'queued' || s.state === 'running') && startsWithWord(words, s.label))
+      if (open.length) {
+        phase = p
+        break
+      }
+    }
+    phase ??= [...phases].reverse().find(p => p.steps.some(s => s.startedAt !== undefined)) ?? phases[0]
     if (!phase) {
       phase = newPhase('Workflow')
       phases.push(phase)
@@ -269,6 +279,7 @@ export function agentStarted(input: readonly Phase[], ev: AgentStart): Phase[] {
   const words = stripPrefix(ev.label)
   let match: Step | undefined
   for (const s of phase.steps) {
+    if (!ev.phase && s.planned && !(s.state === 'queued' || s.state === 'running')) continue
     const fits = s.planned ? startsWithWord(words, s.label) : s.label === words
     if (fits && (!match || s.label.length > match.label.length)) match = s
   }
@@ -353,11 +364,15 @@ export function progress(phases: readonly Phase[], input: ProgressInput): Progre
 export type KindMean = { mean: number; n: number }
 export type KindMeans = Record<string, KindMean>
 
+/** Shorter steps of a kind are misfires, not work, and stay out of the usual time. */
+export const FLOORS: Record<string, number> = { build: 5 * 60_000, qa: 3 * 60_000, fix: 2 * 60_000, commit: 60_000, other: 60_000 }
+
 function durations(phases: readonly Phase[]): Array<{ kind: string; ms: number }> {
   return phases
     .flatMap(p => p.steps)
     .filter(s => s.state === 'done' && s.startedAt !== undefined && s.endedAt !== undefined)
     .map(s => ({ kind: s.kind, ms: (s.endedAt as number) - (s.startedAt as number) }))
+    .filter(d => d.ms >= (FLOORS[d.kind] ?? 60_000))
 }
 
 export function kindMeans(phases: readonly Phase[]): KindMeans {

@@ -208,6 +208,7 @@ async function settle($: $, now: number): Promise<void> {
   }
   if (opens > 0) void $.ui.open({ id: PANE, title: PANE_TITLE }).catch(() => undefined)
   for (const run of ended) {
+    if (run.status !== 'completed') continue
     try {
       const key = R.priorKey(run.name)
       await $.store.set(key, R.priorsAfter(await $.store.get(key), run))
@@ -281,6 +282,11 @@ export const register: Register = on => {
     cwd = e.cwd
     await $.command.register({ name: 'workflow-info', description: 'Show or hide the workflow pane' })
     await readMotion($)
+    try {
+      for (const key of await $.store.keys()) if (R.isLegacyPriorKey(key)) await $.store.delete(key)
+    } catch {
+      // priors are a nicety
+    }
     if ((await read($, runsAtom)).some(R.isLive)) startTicker($)
     return next(e)
   })

@@ -105,6 +105,11 @@ export function harness(on: On): Harness {
     h.store[e.key] = e.value
     return { value: undefined }
   })
+  on('store.delete', (_, e) => {
+    delete h.store[e.key]
+    return { value: undefined }
+  })
+  on('store.keys', () => ({ value: Object.keys(h.store) }))
   on('ui.toast', (_, e) => {
     h.toasts.push(String(e.text))
     return { value: undefined }

@@ -84,6 +84,10 @@ export type Track = {
   probes: Probe[]
   /** An incomplete last journal line, kept for the next read. */
   partial: string
+  /** Spawned agents the journal has not yet placed in a phase, with their spawn time. */
+  pending?: Record<string, { label: string; at: number }>
+  /** When each agent spawned, so a step moved between phases keeps its own start. */
+  spawnedAt?: Record<string, number>
   /** Journal call key to the agents started for it (a retry shares the key). */
   keys: Record<string, string[]>
   /** Per running agent: its transcript's last size and when that last changed. */

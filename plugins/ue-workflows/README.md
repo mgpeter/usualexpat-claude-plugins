@@ -83,8 +83,14 @@ for (const spec of args.specs) {
   never runs backwards.
 - **A step's kind** is its first word: `build`, `QA`, `fix`, `commit`, anything else is
   `other`. Name steps that way to get a better ETA.
+- **The usual time** for a kind comes from this run's finished steps and the last five
+  completed runs of the same workflow. Steps shorter than a floor are left out as misfires:
+  build 5 min, QA 3 min, fix 2 min, commit and other 1 min. Stopped and failed runs save no
+  history.
 - **`meta.phases` titles** are what `phase()` and the agents' `phase` option use; `meta.plan`
-  entries name those titles.
+  entries name those titles. A step is matched by its phase plus its name, so two phases can
+  both have a `build 1`. The label prefix before `: ` (`Markets: build 1`) is ignored and need
+  not match the phase title.
 - **Probes** run by argv, never through a shell, every `everyMin` minutes (default 5, 10 s
   timeout), only while the run is live. A probe passes on exit code 0. One failure turns its chip
   amber, three in a row red.

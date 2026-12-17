@@ -180,11 +180,11 @@ test('priors keep the last five runs and average their per-kind means', () => {
   let stored: unknown = undefined
   for (let i = 1; i <= 7; i++) {
     let run = applyJournal(demo(0), `${JSON.stringify({ type: 'started', key: 'k', agentId: 'a1', label: 'build 1', phase: 'One' })}\n`, 0)
-    run = applyJournal(run, `${JSON.stringify({ type: 'result', key: 'k', agentId: 'a1', result: { summary: 'ok' } })}\n`, i * MIN)
-    stored = priorsAfter(stored, run)
+    run = applyJournal(run, `${JSON.stringify({ type: 'result', key: 'k', agentId: 'a1', result: { summary: 'ok' } })}\n`, i * 10 * MIN)
+    stored = priorsAfter(stored, { ...run, status: 'completed' })
   }
   expect((stored as unknown[]).length).toBe(5)
-  expect(priorFrom(stored)).toEqual({ build: { mean: 5 * MIN, n: 5 } })
+  expect(priorFrom(stored)).toEqual({ build: { mean: 50 * MIN, n: 5 } })
   expect(priorFrom(undefined)).toBeUndefined()
   expect(priorFrom([{ build: { mean: 'x' } }])).toBeUndefined()
 })
