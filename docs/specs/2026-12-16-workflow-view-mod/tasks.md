@@ -11,14 +11,14 @@
   - [x] 1.6 Implement progress, ETA and overrun levels
   - [x] 1.7 Verify all tests pass
 
-- [ ] 2. Run tracking from events and files
-  - [ ] 2.1 Copy the killed Orbital Operator run (journal, run record, agent meta files, script, args) into `tests/fixtures/` and write a replay test that feeds it tick by tick with a fake clock and checks the run state at chosen moments
-  - [ ] 2.2 Write tests for the journal reader (ranged reads, partial last line, offsets), the run record reader (each status, missing file), the stalled check, and the read-only guard
-  - [ ] 2.3 Implement the `tool.call` hook for Workflow: create the run from the input, take run id, transcript dir and script path from the result
-  - [ ] 2.4 Implement the `agent.spawn` and `turn.complete` mapping and the 5 s journal and run-record poll, started only while a run is live
-  - [ ] 2.5 Implement the side sources: spec-status survey for the specs source, `pmset` power and sleep, `git log` last commit, `meta.probes` runner
-  - [ ] 2.6 Write the ETA priors to `$.store` at a run's end and read them at its start
-  - [ ] 2.7 Verify all tests pass
+- [x] 2. Run tracking from events and files
+  - [x] 2.1 Copy the killed Orbital Operator run (journal, run record, agent meta files, script, args) into `tests/fixtures/` and write a replay test that feeds it tick by tick with a fake clock and checks the run state at chosen moments (assumed: A1)
+  - [x] 2.2 Write tests for the journal reader (ranged reads, partial last line, offsets), the run record reader (each status, missing file), the stalled check, and the read-only guard
+  - [x] 2.3 Implement the `tool.call` hook for Workflow: create the run from the input, take run id, transcript dir and script path from the result (assumed: A2)
+  - [x] 2.4 Implement the `agent.spawn` and `turn.complete` mapping and the 5 s journal and run-record poll, started only while a run is live (assumed: A2, A4, A5)
+  - [x] 2.5 Implement the side sources: spec-status survey for the specs source, `pmset` power and sleep, `git log` last commit, `meta.probes` runner (assumed: A2)
+  - [x] 2.6 Write the ETA priors to `$.store` at a run's end and read them at its start
+  - [x] 2.7 Verify all tests pass
 
 - [ ] 3. Pane, bar and attention
   - [ ] 3.1 Write render tests: empty state, a live run, a failed run with its banner, several runs, narrow width, reduced motion (no pulse), savvy-progress flow active (bar hidden), unreadable file note

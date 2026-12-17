@@ -1,0 +1,1 @@
+{"agentType":"workflow-subagent","isBuiltIn":true,"description":"NPC traffic: generate the NPC fleet and its agents","workflowPhase":"NPC traffic","spawnDepth":1,"requestShape":"foreground","requestNonInteractive":false,"model":"claude-opus-5-5","modelNotNamed":true,"pickedEffortModel":"claude-opus-5-5","inWorkflowRun":true}

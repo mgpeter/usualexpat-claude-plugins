@@ -218,13 +218,38 @@ function startsWithWord(text: string, name: string): boolean {
   return next === undefined || !/[a-z0-9]/.test(next)
 }
 
-export type AgentStart = { agentId: string; label: string; phase?: string; at: number }
+function unplace(phases: Phase[], agentId: string): Phase[] {
+  for (const p of phases) {
+    for (const s of p.steps) {
+      if (!s.agentIds.includes(agentId)) continue
+      s.agentIds = s.agentIds.filter(a => a !== agentId)
+      s.doneAgentIds = s.doneAgentIds.filter(a => a !== agentId)
+      if (s.agentIds.length === 0) {
+        if (!s.planned) p.steps = p.steps.filter(x => x !== s)
+        else {
+          s.state = 'queued'
+          delete s.startedAt
+          delete s.endedAt
+        }
+      }
+      return phases
+    }
+  }
+  return phases
+}
+
+export type AgentStart ={ agentId: string; label: string; phase?: string; at: number }
 export type AgentEnd = { agentId: string; at: number; summary?: string; failed?: boolean; model?: string; tokens?: number }
 
 /** Places a started agent on its planned step, or adds an unplanned step for it. */
 export function agentStarted(input: readonly Phase[], ev: AgentStart): Phase[] {
-  const phases = copy(input)
-  if (phases.some(p => p.steps.some(s => s.agentIds.includes(ev.agentId)))) return phases
+  let phases = copy(input)
+  const placed = phases.find(p => p.steps.some(s => s.agentIds.includes(ev.agentId)))
+  if (placed) {
+    // Placed without a phase (a spawn event); the journal's phase moves it.
+    if (!ev.phase || placed.title.toLowerCase() === ev.phase.toLowerCase()) return phases
+    phases = unplace(phases, ev.agentId)
+  }
 
   let phase: Phase | undefined
   if (ev.phase) {
