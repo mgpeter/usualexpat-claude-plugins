@@ -41,6 +41,13 @@ At review you keep, switch or defer each assumption. A switched one becomes a re
 "Follow-ups from batch review" in that spec's `tasks.md`, which the next batch picks up first.
 The batch never pushes, merges or opens a pull request.
 
+With a commit per task, each parent task is committed as soon as its tests pass and the spec's
+status is synced after every tick, so an aborted batch loses at most the task in flight. To run
+a batch as a Workflow script instead, follow
+[`skills/batch/references/batch-workflow.md`](skills/batch/references/batch-workflow.md): it
+declares `meta.plan` for the [`ue-workflows`](../ue-workflows) view, keeps the per-task commits
+and ends each spec with a gate agent.
+
 ## Status
 
 Each spec's status is one of seven values, held in the YAML frontmatter of its `spec.md`:

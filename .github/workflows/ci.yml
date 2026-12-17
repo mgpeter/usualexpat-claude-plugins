@@ -28,8 +28,14 @@ jobs:
             claude plugin validate "$dir" --strict
           done
 
+      - name: ue-workflows mod tests
+        run: claude plugin test plugins/ue-workflows
+
       - name: Spec status script tests (bash 5, mawk)
         run: bash tests/ue-specs/spec-status.test.sh
+
+      - name: Batch guidance checks
+        run: bash tests/ue-specs/batch-docs.test.sh
 
       - name: Repository checks
         env:
@@ -58,6 +64,13 @@ jobs:
         with:
           name: ue-herdr
           path: dist/ue-herdr-*.zip
+          if-no-files-found: error
+
+      - name: Upload ue-workflows
+        uses: actions/upload-artifact@v4
+        with:
+          name: ue-workflows
+          path: dist/ue-workflows-*.zip
           if-no-files-found: error
 
   spec-status-macos:

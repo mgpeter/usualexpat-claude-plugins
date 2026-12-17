@@ -7,6 +7,7 @@ A Claude Code plugin marketplace named `usualexpat`, with my personal plugins.
 | [`ue-specs`](plugins/ue-specs) | `/ue-specs:plan-product`, `/ue-specs:analyze-product`, `/ue-specs:create-spec`, `/ue-specs:execute-tasks`, `/ue-specs:batch`, and the agents they use | Claude Code, Cowork |
 | [`ue-agents`](plugins/ue-agents) | Subagents: `architect`, `code-reviewer`, `debugger`, `research`, `context-manager`, `terraform-specialist`, `test-automator` | Claude Code, Cowork |
 | [`ue-herdr`](plugins/ue-herdr) | Skills for driving [herdr](https://herdr.dev): `herdr`, `spin-up-herd` | Claude Code (needs herdr in a terminal) |
+| [`ue-workflows`](plugins/ue-workflows) | A mod: a live pane and a bar above the prompt for the dynamic workflows of the session, `/workflow-info` | Claude Code |
 
 Every command, skill and agent is namespaced by its plugin: `/ue-specs:create-spec`,
 `ue-agents:architect`.
@@ -20,6 +21,7 @@ claude plugin marketplace add mgpeter/usualexpat-claude-plugins
 claude plugin install ue-specs@usualexpat
 claude plugin install ue-agents@usualexpat
 claude plugin install ue-herdr@usualexpat
+claude plugin install ue-workflows@usualexpat
 ```
 
 Pin a branch with `#`: `claude plugin marketplace add mgpeter/usualexpat-claude-plugins#my-branch`.
@@ -62,6 +64,8 @@ docs/specs/                       design notes
    ```sh
    claude plugin validate . --strict
    for d in plugins/*/; do claude plugin validate "$d" --strict; done
+   claude plugin test plugins/ue-workflows
+   bash tests/ue-specs/spec-status.test.sh && bash tests/ue-specs/batch-docs.test.sh
    scripts/check.sh origin/main
    ```
 
