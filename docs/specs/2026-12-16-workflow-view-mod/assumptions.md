@@ -1,6 +1,6 @@
 # Assumptions
 
-## A1 · open · low
+## A1 · overridden · low
 - **Batch:** 2026-12-17-workflow-view
 - **Task:** 2.1
 - **Question:** How do the replay tests read the fixture files, when a plugin test's `$` has no `fs` noun and a module can import only script files?
@@ -8,8 +8,9 @@
 - **Why:** Checked with a probe test: `$.fs` is undefined in `claude plugin test`. Keeping the raw files makes the fixture readable and easy to refresh.
 - **Touches:** plugins/ue-workflows/tests/fixtures/
 - **If wrong:** Drop the raw copies and keep only the generated module (small).
+- **Answer:** Keep only the generated test module; remove the raw fixture copies and the embed script.
 
-## A2 · open · low
+## A2 · accepted · low
 - **Batch:** 2026-12-17-workflow-view
 - **Task:** 2.3, 2.4, 2.5, 3.2
 - **Question:** Where does the mod keep what it needs between ticks (journal key map, partial line, probe counts, transcript sizes, toast times), which the section 10 contract does not list?
@@ -18,7 +19,7 @@
 - **Touches:** plugins/ue-workflows/types/index.d.ts, hooks/run.ts, hooks/register.tsx
 - **If wrong:** Move the fields to module variables (small).
 
-## A3 · open · low
+## A3 · accepted · low
 - **Batch:** 2026-12-17-workflow-view
 - **Task:** 3.2
 - **Question:** How does a pane learn that the person asked for reduced motion? Only a `Client` element sees `isMotionReduced`.
@@ -27,7 +28,7 @@
 - **Touches:** plugins/ue-workflows/hooks/register.tsx
 - **If wrong:** Draw the running glyph in a small `Client` that reads `surface.isMotionReduced` (medium).
 
-## A4 · open · low
+## A4 · accepted · low
 - **Batch:** 2026-12-17-workflow-view
 - **Task:** 2.4
 - **Question:** A step's summary when the journal result has no `summary` field (the release gate returns `committed`, `sha`, `subject`, test strings): "the first string field" would be the sha alone.
@@ -36,7 +37,7 @@
 - **Touches:** plugins/ue-workflows/hooks/run.ts
 - **If wrong:** Take the first string field only (one line).
 
-## A5 · open · low
+## A5 · accepted · low
 - **Batch:** 2026-12-17-workflow-view
 - **Task:** 2.4
 - **Question:** The journal shows two `started` lines with the same call key (a retried QA agent whose first attempt never returned). Are they parallel voters or a retry?
@@ -45,7 +46,7 @@
 - **Touches:** plugins/ue-workflows/hooks/run.ts, tests/replay.test.ts
 - **If wrong:** Treat a same-key start as a voter (small).
 
-## A6 · open · low
+## A6 · accepted · low
 - **Batch:** 2026-12-17-workflow-view
 - **Task:** 3.4
 - **Question:** How does the bar read savvy-progress's `flow` "as an optional dependency", when a `dependencies` entry in plugin.json would make savvy-progress required?
@@ -54,7 +55,7 @@
 - **Touches:** plugins/ue-workflows/types/index.d.ts, hooks/register.tsx
 - **If wrong:** List savvy-progress under `dependencies` and drop the local declaration (small, but it makes savvy-progress a required install).
 
-## A7 · open · low
+## A7 · accepted · low
 - **Batch:** 2026-12-17-workflow-view
 - **Task:** 3.2
 - **Question:** The section 7 mockup shows a step row as plan name plus the agent's own words (`build 3  traffic ctl`); the Step contract carries only one label.

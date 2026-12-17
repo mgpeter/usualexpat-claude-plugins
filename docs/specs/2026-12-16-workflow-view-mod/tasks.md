@@ -37,3 +37,10 @@
   - [x] 4.5 Write `skills/batch/references/batch-workflow.md` (technical-spec section 11) with a skeleton script, link it from the batch skill, and bump ue-specs to 2.1.0
   - [x] 4.6 Add `claude plugin validate --strict` and `claude plugin test plugins/ue-workflows` to CI
   - [x] 4.7 Verify all tests pass, and `scripts/check.sh main` and `claude plugin validate --strict` pass
+
+## Follow-ups from batch review
+
+- [ ] 5. Rework A1: keep only the generated fixture module
+  - [ ] 5.1 Make the replay and source tests read only `tests/fixtures/orbital-operator.ts`
+  - [ ] 5.2 Remove `tests/fixtures/orbital-operator/` and `tests/fixtures/embed.py`
+  - [ ] 5.3 Verify all tests pass
