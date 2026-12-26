@@ -51,7 +51,8 @@ plugins/<name>/.claude-plugin/plugin.json
 plugins/<name>/{commands,agents,skills}/
 scripts/check.sh                  layout and version-bump checks
 scripts/package.sh                builds dist/<plugin>-<version>.zip
-docs/specs/                       design notes
+docs/product/                     mission, tech stack, roadmap and decisions
+docs/specs/                       design notes and feature specs
 ```
 
 ## Making a change
